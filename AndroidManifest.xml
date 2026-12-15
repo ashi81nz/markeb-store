@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.michael.githubstore"
-    android:versionCode="65"
+    package="com.markeb.store"
+    android:versionCode="67"
     android:versionName="1.0">
 
     <uses-sdk
@@ -14,6 +14,7 @@
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
@@ -32,10 +33,10 @@
         android:supportsRtl="true"
         android:usesCleartextTraffic="false"
         android:networkSecurityConfig="@xml/network_security_config"
-        android:theme="@style/Theme.GitHubStore">
+        android:theme="@style/Theme.MarkebStore">
 
         <activity
-            android:name="com.michael.githubstore.MainActivity"
+            android:name="com.markeb.store.MainActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="true"
             android:hardwareAccelerated="true"
@@ -61,7 +62,7 @@
         </activity>
 
         <receiver
-            android:name="com.michael.githubstore.UpdatesWidgetProvider"
+            android:name="com.markeb.store.UpdatesWidgetProvider"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -72,18 +73,18 @@
         </receiver>
 
         <service
-            android:name="com.michael.githubstore.DownloadService"
+            android:name="com.markeb.store.DownloadService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
         <service
-            android:name="com.michael.githubstore.AppJobs"
+            android:name="com.markeb.store.AppJobs"
             android:exported="true"
             android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <provider
-            android:name="com.michael.githubstore.ApkProvider"
-            android:authorities="com.michael.githubstore.provider"
+            android:name="com.markeb.store.ApkProvider"
+            android:authorities="com.markeb.store.provider"
             android:exported="false"
             android:grantUriPermissions="true" />
     </application>

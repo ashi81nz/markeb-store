@@ -1,6 +1,6 @@
 # Security Policy — Markeb Store
 
-Version 1.0 (versionCode 66) · Package `com.michael.githubstore` · Developer: ASHKAN
+Version 1.0 (versionCode 67) · Package `com.markeb.store` · Developer: ASHKAN
 
 ## Reporting a vulnerability
 
@@ -74,6 +74,32 @@ passwords, or private keys in a report.
   testOnly, unsigned, new dangerous permissions, exec+root-shell or
   dynamic-loading+exec combinations, VirusTotal malicious), so a
   high-scoring file cannot be labelled dangerous from weak mentions.
+- **Online hash check without any API key (v67):** with the same scan
+  consent, only the file SHA-256 hash is sent over HTTPS to the exact
+  host `hashlookup.circl.lu` (CIRCL hashlookup, free known-file
+  databases incl. NSRL; no key, no account, no redirects, bounded
+  response/timeout). A match is reported as a known file with its
+  trust value — not proof of safety; a miss is unknown — not
+  malicious; offline/failure leaves the local scan result standing.
+  No VirusTotal key is embedded or required; VirusTotal remains an
+  optional extra only with the user's own key.
+- **Second no-key engine — Team Cymru Malware Hash Registry (v67):**
+  with the same scan consent, only the file MD5 hash is queried over
+  HTTPS DNS-over-HTTPS at the exact host `dns.google`
+  (`<md5>.malware.hash.cymru.com` TXT). A registry hit is reported as
+  a known malware hash with its antivirus detection percentage and
+  escalates the verdict to dangerous; a miss is not proof of safety.
+  The scan report also links to the file's VirusTotal report page
+  (`virustotal.com/gui/file/<sha256>`), viewable without any key.
+  Honest limit: online hash checks are not a full multi-engine
+  VirusTotal scan, and an unknown hash is neither certainly safe nor
+  certainly malicious.
+- **Forced-update notes language (v67):** the update screen has a
+  12-language picker (default: current app language; the choice is
+  saved as the app language). Persian/English sections are extracted
+  from the release notes and Markdown is rendered cleanly; other
+  languages use the same consent/cache translation path as channel
+  posts, with an honest English fallback — never a fake translation.
 - **Network:** the GitHub token is sent only to the exact hosts
   `api.github.com` / `uploads.github.com`, over HTTPS, without following
   redirects on authenticated requests. Cleartext traffic is disabled.
@@ -119,7 +145,9 @@ Services the app may contact, and what is sent:
 | `img.youtube.com`, `i.duckduckgo.com` | Video/search thumbnails | Requested thumbnail only |
 | User-added custom-source hosts | Sources you add yourself | Search/download requests to the host you chose |
 | `speed.cloudflare.com` | Speed test | Test traffic only |
-| VirusTotal | Optional antivirus lookup with the user's own API key | SHA-256 file hash only; never the file |
+| CIRCL hashlookup (`hashlookup.circl.lu`) | Default online known-file hash check, no API key | SHA-256 file hash only; never the file |
+| Team Cymru Malware Hash Registry (via `dns.google` DoH) | Default online known-malware hash check, no API key | MD5 file hash only; never the file |
+| VirusTotal | Optional extra lookup with the user's own API key (not required) | SHA-256 file hash only; never the file |
 | Your own AI endpoint (optional) | Own-key mode | Question + your key, to the HTTPS host you configured |
 
 ## Permissions — why each is needed
@@ -215,7 +243,7 @@ must sign in again.
 
 ## Architecture note
 
-`MainActivity.java` remains large. Version 58 extracts only safe, testable
+`MainActivity.java` remains large. Version 67 extracts only safe, testable
 helpers (`IdentityLock`, `DownloadSecurity`) and does not attempt a risky
 rewrite. Further modularisation should be gradual, behaviour-preserving,
 and covered by regression/device tests before release.
@@ -225,3 +253,6 @@ and covered by regression/device tests before release.
 Markeb Store is licensed under the GNU General Public License version 3
 (GPL-3.0); see `LICENSE.md`. The licence does not include the private
 release signing key, which is never published.
+
+
+`RECEIVE_BOOT_COMPLETED` is declared so persisted JobScheduler work (update checks, scheduled downloads) survives reboot; no boot receiver runs app code at boot.

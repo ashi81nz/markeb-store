@@ -1,6 +1,6 @@
 # Markeb Store
 
-**Version 1.0 · versionCode 66 · Android 5.0 (API 21) and newer · Package: com.michael.githubstore · Licence: GPL-3.0**
+**Version 1.0 · versionCode 67 · Android 5.0 (API 21) and newer · Package: com.markeb.store · Licence: GPL-3.0**
 
 Markeb Store is a free and open-source Android app store that brings several app sources, a powerful download manager, security checks, a smart assistant and an official channel together in one app. It is made for people who want to discover, download, install and update apps with more control over where each file comes from and what happens before it is installed. No account is required for everyday use.
 
@@ -45,9 +45,9 @@ Each app page shows the information available from its source, such as the descr
 - **Publisher identity lock:** the identity of an app publisher is locked and checked, helping you notice if a later file does not come from the same publisher.
 - **SHA-256 hash** checking for downloaded files where a hash is available.
 - **Signing-certificate information** so you can see who signed an APK.
-- **Built-in antivirus scanning based on evidence, with your consent:** scanning is evidence-based and runs with consent, not silently without your knowledge.
+- **Antivirus without a key by default:** an online hash check with two keyless sources plus the built-in evidence-based scan, followed by a **full report before installation that you confirm**. Scanning runs with your consent, not silently without your knowledge.
 - **Quarantine** for files that should not be installed as they are.
-- **VirusTotal is completely optional:** it works only with **your own personal VirusTotal API key**, and **only the file hash is sent — the file itself is not uploaded**. If you do not add a key, VirusTotal is not used.
+- **VirusTotal is completely optional:** the default antivirus check needs no key. VirusTotal is an extra option only with **your own personal VirusTotal API key**, and **only the file hash is sent — the file itself is not uploaded**. If you do not add a key, VirusTotal is not used.
 - Installing from GitHub may trigger a Play Protect warning because the app is sideloaded; make sure you downloaded Markeb Store from this official repository.
 
 These checks reduce risk but do not replace your judgement. Always check the publisher, source and requested permissions, especially for custom sources.
@@ -99,7 +99,7 @@ You can send **support tickets and bug reports** from inside the app, so problem
 
 ## Privacy
 
-Markeb Store has **no backend server of its own and no analytics**. No account is required for everyday use. Optional services work as described above: GitHub sign-in is read-only by default, VirusTotal only sends a hash and only with your own key, and the assistant private mode asks for consent before sending.
+Markeb Store has **no backend server of its own and no analytics**. No account is required for everyday use. Optional services work as described above: GitHub sign-in is read-only by default, the default antivirus check needs no key and VirusTotal only sends a hash and only with your own key, and the assistant private mode asks for consent before sending.
 
 ## Download and install Markeb Store
 
@@ -119,7 +119,7 @@ The full source code is in this repository and in the source archive attached to
 
 # مارکب استور
 
-**نسخه 1.0 · کد نسخه 66 · اندروید 5.0 و جدیدتر · نام بسته: com.michael.githubstore · مجوز: GPL-3.0**
+**نسخه 1.0 · کد نسخه 67 · اندروید 5.0 و جدیدتر · نام بسته: com.markeb.store · مجوز: GPL-3.0**
 
 مارکب استور یک فروشگاه اندرویدی رایگان و متن باز است که چند منبع برنامه، مدیر دانلود قدرتمند، بررسی های امنیتی، دستیار هوشمند و کانال رسمی را در یک برنامه کنار هم می آورد. این برنامه برای کسانی ساخته شده است که می خواهند برنامه ها را با کنترل بیشتری روی مبدأ هر فایل و اتفاق هایی که پیش از نصب می افتد پیدا، دانلود، نصب و به روزرسانی کنند. برای استفاده روزمره نیازی به حساب کاربری نیست.
 
@@ -164,9 +164,9 @@ The full source code is in this repository and in the source archive attached to
 - **قفل هویت ناشر:** هویت ناشر برنامه قفل و بررسی می شود تا متوجه شوید فایل بعدی از همان ناشر است یا نه.
 - بررسی **هش SHA-256** فایل دانلودشده، هرجا هش موجود باشد.
 - نمایش **اطلاعات گواهی امضا** تا بدانید چه کسی فایل را امضا کرده است.
-- **اسکن آنتی ویروس داخلی مبتنی بر شواهد و با رضایت شما:** اسکن بر پایه شواهد انجام می شود و با رضایت شما اجرا می شود، نه بی خبر و پنهانی.
+- **آنتی ویروس بدون کلید به صورت پیش فرض:** بررسی آنلاین هش با دو منبع بدون کلید به همراه اسکن داخلی مبتنی بر شواهد، و سپس **گزارش کامل پیش از نصب که شما آن را تأیید می کنید**. اسکن با رضایت شما اجرا می شود، نه بی خبر و پنهانی.
 - **قرنطینه** برای فایل هایی که نباید به همان شکل نصب شوند.
-- **ویروس توتال کاملا اختیاری است:** فقط با **کلید شخصی خودتان** کار می کند و **فقط هش فایل ارسال می شود و خود فایل آپلود نمی شود**. اگر کلیدی وارد نکنید، از ویروس توتال استفاده نمی شود.
+- **ویروس توتال کاملا اختیاری است:** بررسی پیش فرض آنتی ویروس به هیچ کلیدی نیاز ندارد. ویروس توتال فقط یک گزینه اضافه با **کلید شخصی خودتان** است و **فقط هش فایل ارسال می شود و خود فایل آپلود نمی شود**. اگر کلیدی وارد نکنید، از ویروس توتال استفاده نمی شود.
 - نصب از گیت هاب ممکن است به دلیل نصب خارج از فروشگاه هشدار پلی پروتکت نشان دهد؛ مطمئن شوید مارکب استور را از همین مخزن رسمی دانلود کرده اید.
 
 این بررسی ها خطر را کمتر می کنند اما جای قضاوت شما را نمی گیرند. همیشه ناشر، منبع و مجوزهای درخواستی را بررسی کنید، به ویژه برای منبع های سفارشی.
@@ -218,7 +218,7 @@ The full source code is in this repository and in the source archive attached to
 
 ## حریم خصوصی
 
-مارکب استور **سرور اختصاصی و آنالیتیکس ندارد**. برای استفاده روزمره نیازی به حساب کاربری نیست. سرویس های اختیاری همان طور که در بالا گفته شد کار می کنند: ورود گیت هاب به صورت پیش فرض فقط خواندنی است، ویروس توتال فقط هش و فقط با کلید شخصی شما ارسال می کند و حالت خصوصی دستیار پیش از ارسال رضایت می گیرد.
+مارکب استور **سرور اختصاصی و آنالیتیکس ندارد**. برای استفاده روزمره نیازی به حساب کاربری نیست. سرویس های اختیاری همان طور که در بالا گفته شد کار می کنند: ورود گیت هاب به صورت پیش فرض فقط خواندنی است، بررسی پیش فرض آنتی ویروس به کلید نیاز ندارد و ویروس توتال فقط هش و فقط با کلید شخصی شما ارسال می کند و حالت خصوصی دستیار پیش از ارسال رضایت می گیرد.
 
 ## دانلود و نصب مارکب استور
 
@@ -233,6 +233,28 @@ The full source code is in this repository and in the source archive attached to
 ## ساخت از سورس و مجوز
 
 سورس کامل برنامه در این مخزن و در آرشیو سورس پیوست انتشار قرار دارد. پروژه بدون گریدل و با جاوا 17، پایتون 3، زیپ و ابزارهای خط فرمان اندروید از راه فایل ساخت ساخته می شود؛ جزئیات فنی در ادامه آمده است. کلید امضا در سورس قرار ندارد؛ بنابراین برنامه ای که محلی با کلید جدید ساخته شود امضایی متفاوت از انتشار رسمی خواهد داشت. مارکب استور نرم افزاری آزاد با **مجوز عمومی گنو نسخه 3 (GPL-3.0)** است؛ متن کامل مجوز در فایل LICENSE قرار دارد.
+
+</div>
+
+## What is new in versionCode 67
+
+- **New internal package name: com.markeb.store.**
+- **Antivirus without a key by default:** online hash checking with two keyless sources plus the built-in scan, with a full report before installation for your confirmation. VirusTotal remains completely optional.
+- **Language selection on the forced-update page**, so you can choose your language even when an update is required.
+- The full source was reviewed and problems found in that review were fixed.
+
+> **Migration warning:** because the package name changed, this version installs **beside** the previous version and does **not** update over it. Install the new version first, check that it works, and only then uninstall the old version.
+
+<div dir="rtl" lang="fa">
+
+## تازه های کد نسخه 67
+
+- **نام داخلی جدید برنامه: com.markeb.store**
+- **آنتی ویروس بدون کلید به صورت پیش فرض:** بررسی آنلاین هش با دو منبع بدون کلید به همراه اسکن داخلی، با گزارش کامل پیش از نصب برای تأیید شما. ویروس توتال همچنان کاملا اختیاری است.
+- **انتخاب زبان در صفحه به روزرسانی اجباری** تا حتی وقتی به روزرسانی لازم است بتوانید زبان خود را انتخاب کنید.
+- سورس به صورت کامل بررسی شد و مشکل هایی که در این بررسی پیدا شد برطرف شدند.
+
+> **هشدار مهاجرت:** چون نام بسته تغییر کرده است، این نسخه **کنار** نسخه قبلی نصب می شود و **روی آن به روزرسانی نمی شود**. اول نسخه جدید را نصب کنید، از درست کار کردنش مطمئن شوید و فقط بعد از آن نسخه قدیمی را حذف کنید.
 
 </div>
 

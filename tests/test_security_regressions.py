@@ -5,26 +5,26 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 class OAuthScopeTests(unittest.TestCase):
     def test_default_oauth_scope_is_least_privilege(self):
-        src = (ROOT / 'src/com/michael/githubstore/GitHubApi.java').read_text()
+        src = (ROOT / 'src/com/markeb/store/GitHubApi.java').read_text()
         self.assertIn('String scopes = profileWrite', src)
         self.assertIn(': "read:user";', src)
         self.assertIn('return requestDeviceCode(clientId, false);', src)
 
     def test_broad_profile_scope_is_opt_in(self):
-        src = (ROOT / 'src/com/michael/githubstore/GitHubApi.java').read_text()
+        src = (ROOT / 'src/com/markeb/store/GitHubApi.java').read_text()
         self.assertIn('profileWrite\n                ? "public_repo user notifications gist"', src)
-        ui = (ROOT / 'src/com/michael/githubstore/MainActivity.java').read_text()
+        ui = (ROOT / 'src/com/markeb/store/MainActivity.java').read_text()
         self.assertIn('profileWriteScope.isChecked()', ui)
 
 class SigningRotationTests(unittest.TestCase):
     def test_rotation_check_uses_android_signing_history(self):
-        src = (ROOT / 'src/com/michael/githubstore/ExtraTools.java').read_text()
+        src = (ROOT / 'src/com/markeb/store/ExtraTools.java').read_text()
         self.assertIn('sameSignerOrValidRotation', src)
         self.assertIn('getSigningCertificateHistory()', src)
         self.assertIn('sameSignatureSet(nextCurrent, installedCurrent)', src)
 
     def test_installer_uses_rotation_aware_check(self):
-        src = (ROOT / 'src/com/michael/githubstore/MainActivity.java').read_text()
+        src = (ROOT / 'src/com/markeb/store/MainActivity.java').read_text()
         self.assertGreaterEqual(src.count('sameSignerOrValidRotation('), 2)
 
 class RuntimeNetworkGateTests(unittest.TestCase):
@@ -37,18 +37,18 @@ class RuntimeNetworkGateTests(unittest.TestCase):
 
 class AdvancedSecurityPolicyTests(unittest.TestCase):
     def test_policy_engine_is_fail_closed_for_missing_facts(self):
-        src = (ROOT / 'src/com/michael/githubstore/SecurityPolicyEngine.java').read_text()
+        src = (ROOT / 'src/com/markeb/store/SecurityPolicyEngine.java').read_text()
         self.assertIn('if (apk == null || policy == null)', src)
         self.assertIn('verification fails closed', src)
 
     def test_strict_policy_rejects_debug_and_test_builds(self):
-        src = (ROOT / 'src/com/michael/githubstore/SecurityPolicyEngine.java').read_text()
+        src = (ROOT / 'src/com/markeb/store/SecurityPolicyEngine.java').read_text()
         self.assertIn('new Policy(true, true, true, true, true, true, 0)', src)
         self.assertIn('APK is marked debuggable.', src)
         self.assertIn('APK is marked testOnly.', src)
 
     def test_install_path_enforces_policy_before_package_installer(self):
-        src = (ROOT / 'src/com/michael/githubstore/MainActivity.java').read_text()
+        src = (ROOT / 'src/com/markeb/store/MainActivity.java').read_text()
         start = src.index('private void verifyBeforeInstall(')
         end = src.index('private void launchInstaller(', start)
         segment = src[start:end]
@@ -57,7 +57,7 @@ class AdvancedSecurityPolicyTests(unittest.TestCase):
         self.assertIn('This policy block cannot be bypassed in-app.', segment)
 
     def test_apk_trust_report_includes_policy_decision(self):
-        src = (ROOT / 'src/com/michael/githubstore/MainActivity.java').read_text()
+        src = (ROOT / 'src/com/markeb/store/MainActivity.java').read_text()
         start = src.index('private void intelApkReport(')
         end = src.index('private void intelOsvTool(', start)
         self.assertIn('Install security policy decision:', src[start:end])
@@ -75,23 +75,23 @@ class AdvancedSecurityPolicyTests(unittest.TestCase):
 
 class MergedPolicyFixTests(unittest.TestCase):
     def test_min_sdk_unavailable_on_old_android_is_warning_not_block(self):
-        src = (ROOT / 'src/com/michael/githubstore/SecurityPolicyEngine.java').read_text()
+        src = (ROOT / 'src/com/markeb/store/SecurityPolicyEngine.java').read_text()
         self.assertIn('Minimum SDK metadata is unavailable', src)
         self.assertNotIn('apk.minSdk < 1 || apk.targetSdk < 1', src)
 
     def test_verify_exception_fails_closed(self):
-        src = (ROOT / 'src/com/michael/githubstore/MainActivity.java').read_text()
+        src = (ROOT / 'src/com/markeb/store/MainActivity.java').read_text()
         self.assertIn('Pre-install verification failed; ', src)
 
     def test_pending_and_split_installs_use_policy_gate(self):
-        src = (ROOT / 'src/com/michael/githubstore/MainActivity.java').read_text()
+        src = (ROOT / 'src/com/markeb/store/MainActivity.java').read_text()
         self.assertIn('verifyBeforeInstall(file, () -> launchInstaller(file))', src)
         self.assertGreaterEqual(src.count('SecurityPolicyEngine.evaluate('), 3)
 
 
 class FirstRunLegalGateTests(unittest.TestCase):
     def main(self):
-        return (ROOT / 'src/com/michael/githubstore/MainActivity.java').read_text()
+        return (ROOT / 'src/com/markeb/store/MainActivity.java').read_text()
 
     def test_gate_before_main_ui_and_downloads(self):
         src = self.main()
@@ -117,19 +117,19 @@ class FirstRunLegalGateTests(unittest.TestCase):
         self.assertIn('if (!legalGateActive && !regionGateActive) handleShortcutIntent(intent);', src)
 
     def test_acceptance_persisted_once_with_version(self):
-        store = (ROOT / 'src/com/michael/githubstore/Store.java').read_text()
+        store = (ROOT / 'src/com/markeb/store/Store.java').read_text()
         self.assertIn('legal_gate_accepted_version', store)
         self.assertIn('.commit()', store)
         self.assertIn('LEGAL_GATE_VERSION = 2', self.main())
 
     def test_backup_cannot_forge_acceptance(self):
-        store = (ROOT / 'src/com/michael/githubstore/Store.java').read_text()
+        store = (ROOT / 'src/com/markeb/store/Store.java').read_text()
         blocked = store[store.index('String[] blocked'):]
         self.assertIn('legal_gate_accepted_version', blocked)
 
     def test_background_jobs_blocked_before_acceptance(self):
-        jobs = (ROOT / 'src/com/michael/githubstore/AppJobs.java').read_text()
-        self.assertIn('legalGateAcceptedVersion() < 1', jobs)
+        jobs = (ROOT / 'src/com/markeb/store/AppJobs.java').read_text()
+        self.assertIn('legalGateAcceptedVersion() < 2', jobs)
 
     def test_gate_state_survives_recreate(self):
         src = self.main()
@@ -147,7 +147,7 @@ class FirstRunLegalGateTests(unittest.TestCase):
 
 
     def test_acceptance_record_fields_and_hash(self):
-        store = (ROOT / 'src/com/michael/githubstore/Store.java').read_text()
+        store = (ROOT / 'src/com/markeb/store/Store.java').read_text()
         for key in ('legal_gate_accepted_at', 'legal_gate_app_version_code',
                     'legal_gate_language', 'legal_gate_terms_checked',
                     'legal_gate_robot_checked', 'legal_gate_record_hash'):
@@ -172,13 +172,13 @@ class FirstRunLegalGateTests(unittest.TestCase):
         self.assertGreaterEqual(src.count('maybeAutoSendAcceptanceRecord();'), 3)
         self.assertIn('() -> maybeAutoSendAcceptanceRecord()', src)
         self.assertIn('legal_gate_record_last_attempt', src)
-        store = (ROOT / 'src/com/michael/githubstore/Store.java').read_text()
+        store = (ROOT / 'src/com/markeb/store/Store.java').read_text()
         self.assertIn('legal_gate_record_sent_issue", 0', store)
 
 
 class SupportTicketTests(unittest.TestCase):
     def main(self):
-        return (ROOT / 'src/com/michael/githubstore/MainActivity.java').read_text()
+        return (ROOT / 'src/com/markeb/store/MainActivity.java').read_text()
 
     def test_ticket_settings_and_public_issue_honesty(self):
         src = self.main()
@@ -231,45 +231,45 @@ class SupportTicketTests(unittest.TestCase):
 
 class LegalGateLanguageTests(unittest.TestCase):
     def test_gate_has_language_picker_all_languages(self):
-        ui = (ROOT / 'src/com/michael/githubstore/MainActivity.java').read_text()
+        ui = (ROOT / 'src/com/markeb/store/MainActivity.java').read_text()
         self.assertIn('gateLanguages', ui)
         for code in ['"en", "English"', '"fa", "فارسی"', '"ar", "العربية"']:
             self.assertIn(code, ui)
         self.assertIn('store.setLanguage(code);', ui)
 
     def test_gate_ui_translated_and_fallback_honest(self):
-        i18n = (ROOT / 'src/com/michael/githubstore/I18n.java').read_text()
+        i18n = (ROOT / 'src/com/markeb/store/I18n.java').read_text()
         self.assertGreaterEqual(i18n.count('"Choose your language"'), 10)
         self.assertGreaterEqual(i18n.count('"I am not a robot."'), 10)
-        ui = (ROOT / 'src/com/michael/githubstore/MainActivity.java').read_text()
+        ui = (ROOT / 'src/com/markeb/store/MainActivity.java').read_text()
         self.assertIn('complete translation is not available yet', ui)
 
 
 class CaptchaOfflineTests(unittest.TestCase):
     def test_captcha_real_on_device(self):
-        ui = (ROOT / 'src/com/michael/githubstore/MainActivity.java').read_text()
+        ui = (ROOT / 'src/com/markeb/store/MainActivity.java').read_text()
         self.assertIn('makeCaptchaBitmap', ui)
         self.assertIn('gateCaptchaLockedUntil', ui)
         self.assertIn('acceptBox.isChecked() && gateRobotChecked', ui)
         self.assertNotIn('robotBox.isChecked()', ui)
 
     def test_name_removed_from_terms_kept_in_about(self):
-        ui = (ROOT / 'src/com/michael/githubstore/MainActivity.java').read_text()
+        ui = (ROOT / 'src/com/markeb/store/MainActivity.java').read_text()
         self.assertNotIn('developer of this store (ASHKAN)', ui)
         self.assertIn('Developer: ASHKAN', ui)
 
     def test_offline_ai_engine_and_centre(self):
-        ui = (ROOT / 'src/com/michael/githubstore/MainActivity.java').read_text()
+        ui = (ROOT / 'src/com/markeb/store/MainActivity.java').read_text()
         self.assertIn('OfflineAi.answer', ui)
         self.assertIn('openOfflineAiCentre', ui)
         self.assertIn('ai_offline_engine', ui)
-        eng = (ROOT / 'src/com/michael/githubstore/OfflineAi.java').read_text()
+        eng = (ROOT / 'src/com/markeb/store/OfflineAi.java').read_text()
         self.assertIn('NOT a', eng)
 
 
 class FdroidSectionTests(unittest.TestCase):
     def test_source_toggle_persists(self):
-        src = (ROOT / 'src/com/michael/githubstore/MainActivity.java').read_text()
+        src = (ROOT / 'src/com/markeb/store/MainActivity.java').read_text()
         self.assertIn('"store_source"', src)
         self.assertIn('sourceToggleView()', src)
         self.assertIn('buildFdroidHomeScreen()', src)
@@ -277,7 +277,7 @@ class FdroidSectionTests(unittest.TestCase):
         self.assertIn('buildFdroidUpdatesScreen()', src)
 
     def test_fdroid_exact_hosts_no_token_bounded(self):
-        src = (ROOT / 'src/com/michael/githubstore/FdroidApi.java').read_text()
+        src = (ROOT / 'src/com/markeb/store/FdroidApi.java').read_text()
         self.assertIn('host.equals("f-droid.org")', src)
         self.assertIn('host.equals("search.f-droid.org")', src)
         self.assertIn('setInstanceFollowRedirects(false)', src)
@@ -286,10 +286,10 @@ class FdroidSectionTests(unittest.TestCase):
         self.assertIn('response too large', src)
 
     def test_fdroid_cache_first_and_install_gate(self):
-        api = (ROOT / 'src/com/michael/githubstore/FdroidApi.java').read_text()
+        api = (ROOT / 'src/com/markeb/store/FdroidApi.java').read_text()
         self.assertIn('SEARCH_TTL_MS', api)
         self.assertIn('allowStale', api)
-        ui = (ROOT / 'src/com/michael/githubstore/MainActivity.java').read_text()
+        ui = (ROOT / 'src/com/markeb/store/MainActivity.java').read_text()
         start = ui.index('private void fdroidDownloadInstall(')
         segment = ui[start:start + 4000]
         self.assertIn('https://f-droid.org/repo/', segment)
@@ -298,9 +298,9 @@ class FdroidSectionTests(unittest.TestCase):
 
 class IranVpnSectionTests(unittest.TestCase):
     def main(self):
-        return (ROOT / 'src/com/michael/githubstore/MainActivity.java').read_text()
+        return (ROOT / 'src/com/markeb/store/MainActivity.java').read_text()
     def iran(self):
-        return (ROOT / 'src/com/michael/githubstore/IranVpn.java').read_text()
+        return (ROOT / 'src/com/markeb/store/IranVpn.java').read_text()
 
     def test_iran_region_only_home_entry(self):
         src = self.main()
@@ -312,7 +312,7 @@ class IranVpnSectionTests(unittest.TestCase):
     def test_daily_cache_first_and_background_refresh(self):
         self.assertIn('TTL_MS = 24L * 60 * 60 * 1000', self.iran())
         self.assertIn('cache-first', self.iran())
-        jobs = (ROOT / 'src/com/michael/githubstore/AppJobs.java').read_text()
+        jobs = (ROOT / 'src/com/markeb/store/AppJobs.java').read_text()
         self.assertIn('IranVpn.isIranRegion(store) && IranVpn.refreshDue(store)', jobs)
 
     def test_categories_periods_and_honest_estimates(self):
@@ -335,9 +335,9 @@ class IranVpnSectionTests(unittest.TestCase):
 
 class SmartCollectionsTests(unittest.TestCase):
     def smart(self):
-        return (ROOT / 'src/com/michael/githubstore/SmartCollections.java').read_text()
+        return (ROOT / 'src/com/markeb/store/SmartCollections.java').read_text()
     def main(self):
-        return (ROOT / 'src/com/michael/githubstore/MainActivity.java').read_text()
+        return (ROOT / 'src/com/markeb/store/MainActivity.java').read_text()
 
     def test_all_six_collections_present(self):
         src = self.smart()
@@ -350,9 +350,9 @@ class SmartCollectionsTests(unittest.TestCase):
     def test_daily_cache_first_and_background_rotation(self):
         self.assertIn('TTL_MS = 24L', self.smart())
         self.assertIn('dailyBackgroundRefresh', self.smart())
-        jobs = (ROOT / 'src/com/michael/githubstore/AppJobs.java').read_text()
+        jobs = (ROOT / 'src/com/markeb/store/AppJobs.java').read_text()
         self.assertIn('SmartCollections.dailyBackgroundRefresh', jobs)
-        self.assertIn('legalGateAcceptedVersion() < 1', jobs)
+        self.assertIn('legalGateAcceptedVersion() < 2', jobs)
 
     def test_github_and_fdroid_data_install_gate(self):
         self.assertIn('searchRepositories', self.smart())
@@ -378,34 +378,34 @@ class SmartCollectionsTests(unittest.TestCase):
 
 class DeveloperRegistrationOwnerOnlyTests(unittest.TestCase):
     def test_developer_registration_owner_only(self):
-        src = (ROOT / 'src/com/michael/githubstore/MainActivity.java').read_text()
+        src = (ROOT / 'src/com/markeb/store/MainActivity.java').read_text()
         self.assertIn('OFFICIAL_OWNER = "ashi81nz"', src)
         self.assertIn('verifyOfficialOwnerThen(setNewCode)', src)
         self.assertIn('OFFICIAL_OWNER.equalsIgnoreCase(me.login.trim())', src)
         self.assertIn('App owner sign-in', src)
         self.assertIn('Forgot my code; set a new one as the owner', src)
         self.assertIn('developerRegistered()', src)
-        store = (ROOT / 'src/com/michael/githubstore/Store.java').read_text()
+        store = (ROOT / 'src/com/markeb/store/Store.java').read_text()
         self.assertIn('developer_owner_verified', store)
 
 
 class OwnerRecoveryKitTests(unittest.TestCase):
     def test_owner_recovery_kit(self):
-        src = (ROOT / 'src/com/michael/githubstore/MainActivity.java').read_text()
-        rec = (ROOT / 'src/com/michael/githubstore/OwnerRecovery.java').read_text()
+        src = (ROOT / 'src/com/markeb/store/MainActivity.java').read_text()
+        rec = (ROOT / 'src/com/markeb/store/OwnerRecovery.java').read_text()
         self.assertIn('generateAndShowRecoveryCode', src)
         self.assertIn('publishRecoveryHash', src)
         self.assertIn('promptRecoveryCode', src)
         self.assertIn('handleRecoveryKeyFile', src)
         self.assertIn('PINNED_CERT_SHA256', rec)
         self.assertIn('SecureRandom', rec)
-        store = (ROOT / 'src/com/michael/githubstore/Store.java').read_text()
+        store = (ROOT / 'src/com/markeb/store/Store.java').read_text()
         self.assertIn('developer_recovery_hash', store)
 
 
 class DeveloperDeviceCredentialTests(unittest.TestCase):
     def test_developer_phone_password_no_fingerprint(self):
-        src = (ROOT / 'src/com/michael/githubstore/MainActivity.java').read_text()
+        src = (ROOT / 'src/com/markeb/store/MainActivity.java').read_text()
         self.assertIn('DEVICE_CREDENTIAL', src)
         self.assertIn('createConfirmDeviceCredentialIntent', src)
         self.assertNotIn('DeveloperBiometric', src)
@@ -414,9 +414,9 @@ class DeveloperDeviceCredentialTests(unittest.TestCase):
 
 class RegionGateTests(unittest.TestCase):
     def test_mandatory_first_run_region_gate(self):
-        src = (ROOT / 'src/com/michael/githubstore/MainActivity.java').read_text()
-        store = (ROOT / 'src/com/michael/githubstore/Store.java').read_text()
-        jobs = (ROOT / 'src/com/michael/githubstore/AppJobs.java').read_text()
+        src = (ROOT / 'src/com/markeb/store/MainActivity.java').read_text()
+        store = (ROOT / 'src/com/markeb/store/Store.java').read_text()
+        jobs = (ROOT / 'src/com/markeb/store/AppJobs.java').read_text()
         self.assertIn('showRegionGate()', src)
         self.assertIn('regionGateRequired()', src)
         self.assertLess(src.index('showLegalGate();'), src.index('showRegionGate();'))
@@ -431,8 +431,8 @@ class RegionGateTests(unittest.TestCase):
 
 class ChannelTranslationTests(unittest.TestCase):
     def test_smart_channel_translation(self):
-        src = (ROOT / 'src/com/michael/githubstore/MainActivity.java').read_text()
-        store = (ROOT / 'src/com/michael/githubstore/Store.java').read_text()
+        src = (ROOT / 'src/com/markeb/store/MainActivity.java').read_text()
+        store = (ROOT / 'src/com/markeb/store/Store.java').read_text()
         for phrase in ('channelTranslatePost', 'channel_auto_translate',
                        'channel_translate_consent', 'channel_translation_cache',
                        'channelShowOriginal', 'Show original',
@@ -444,7 +444,7 @@ class ChannelTranslationTests(unittest.TestCase):
 
 class AuditV58Tests(unittest.TestCase):
     def read(self, name):
-        return (ROOT / 'src/com/michael/githubstore' / name).read_text()
+        return (ROOT / 'src/com/markeb/store' / name).read_text()
     def test_oauth_default_read_only_write_opt_in(self):
         api = self.read('GitHubApi.java'); main = self.read('MainActivity.java')
         self.assertIn('boolean writeAccess,', api)
@@ -481,15 +481,15 @@ class AuditV58Tests(unittest.TestCase):
         self.assertIn('clearAccountScopedCache', store)
         self.assertIn('GitHubApi.clearEtagCache()', store)
     def test_docs_current_and_honest(self):
-        self.assertIn('versionCode 66', (ROOT/'README.md').read_text())
-        self.assertIn('versionCode 66', (ROOT/'SECURITY.md').read_text())
+        self.assertIn('versionCode 67', (ROOT/'README.md').read_text())
+        self.assertIn('versionCode 67', (ROOT/'SECURITY.md').read_text())
         self.assertIn('NOT RUN on a physical Android device', (ROOT/'NETWORK_RUNTIME_VALIDATION.md').read_text())
         self.assertIn('sensitive-section screenshot blocking is', (ROOT/'SECURITY.md').read_text())
 
 
 class CaptchaV59Tests(unittest.TestCase):
     def main(self):
-        return (ROOT / 'src/com/michael/githubstore/MainActivity.java').read_text()
+        return (ROOT / 'src/com/markeb/store/MainActivity.java').read_text()
     def test_normalisation_and_input(self):
         main = self.main()
         for x in ('normalizeCaptchaInput','TYPE_TEXT_FLAG_NO_SUGGESTIONS',
@@ -515,7 +515,7 @@ class GateV60Tests(unittest.TestCase):
     read the MAIN prefs file, so legalGateAcceptedVersion() was always
     0 and buildRootUi re-rendered the legal gate forever."""
     def store(self):
-        return (ROOT / 'src/com/michael/githubstore/Store.java').read_text()
+        return (ROOT / 'src/com/markeb/store/Store.java').read_text()
     def test_safe_getters_read_same_file_as_writers(self):
         store = self.store()
         for getter in ('prefsFor(key).getInt(key, def)',
@@ -541,7 +541,7 @@ class GateV60Tests(unittest.TestCase):
         self.assertIn('verifyLegalGateRecord()', store)
         self.assertIn('.commit() && regionGateDone()', store)
     def test_gate_status_never_silent(self):
-        main = (ROOT / 'src/com/michael/githubstore/MainActivity.java').read_text()
+        main = (ROOT / 'src/com/markeb/store/MainActivity.java').read_text()
         self.assertIn('Your acceptance could not be saved; tap', main)
         self.assertIn('regionStatus', main)
         self.assertIn('First choose a country (or Global)', main)
@@ -549,7 +549,7 @@ class GateV60Tests(unittest.TestCase):
 
 class TextsV62Tests(unittest.TestCase):
     def test_user_texts_current_features(self):
-        main = (ROOT / 'src/com/michael/githubstore/MainActivity.java').read_text()
+        main = (ROOT / 'src/com/markeb/store/MainActivity.java').read_text()
         for x in ('three main sections: GitHub, F-Droid',
                   'Patched & more sources',
                   'no bundled cracked-premium',
@@ -576,28 +576,28 @@ class TextsV62Tests(unittest.TestCase):
 
 class AuditV63Tests(unittest.TestCase):
     def test_owner_recovery_requires_private_key_proof(self):
-        src = (ROOT / 'src/com/michael/githubstore/OwnerRecovery.java').read_text()
+        src = (ROOT / 'src/com/markeb/store/OwnerRecovery.java').read_text()
         self.assertIn('ks.isKeyEntry(alias)', src)
         self.assertIn('ks.getKey(alias, password)', src)
         self.assertIn('initSign', src)
     def test_installer_bound_to_verified_file(self):
-        src = (ROOT / 'src/com/michael/githubstore/MainActivity.java').read_text()
+        src = (ROOT / 'src/com/markeb/store/MainActivity.java').read_text()
         self.assertIn('install-" + System.nanoTime()', src)
         self.assertIn('Selected file does not match the downloaded file', src)
     def test_backup_blocks_security_switches_and_resets_consent(self):
-        src = (ROOT / 'src/com/michael/githubstore/Store.java').read_text()
+        src = (ROOT / 'src/com/markeb/store/Store.java').read_text()
         self.assertIn('"auto_install", "av_scan_mode"', src)
         self.assertIn('prefsFor("ai_consent_given")', src)
     def test_no_third_party_qr_and_image_host_allowlist(self):
-        main = (ROOT / 'src/com/michael/githubstore/MainActivity.java').read_text()
+        main = (ROOT / 'src/com/markeb/store/MainActivity.java').read_text()
         self.assertNotIn('api.qrserver.com', main)
-        img = (ROOT / 'src/com/michael/githubstore/ImageLoader.java').read_text()
+        img = (ROOT / 'src/com/markeb/store/ImageLoader.java').read_text()
         self.assertIn('if (!isAllowedImageUrl(url)) return null;', img)
     def test_assistant_local_choice_immutable(self):
-        src = (ROOT / 'src/com/michael/githubstore/MainActivity.java').read_text()
+        src = (ROOT / 'src/com/markeb/store/MainActivity.java').read_text()
         self.assertIn('forceLocal ? "local" : aiMode()', src)
     def test_channel_deleted_posts_hidden_and_real_refresh(self):
-        src = (ROOT / 'src/com/michael/githubstore/MainActivity.java').read_text()
+        src = (ROOT / 'src/com/markeb/store/MainActivity.java').read_text()
         self.assertIn('Deleted posts are closed issues', src)
         self.assertIn('channelFetch(feedForChannel, renderChannelAgain, true)', src)
 
@@ -610,14 +610,14 @@ class ScannerEvidenceV66Tests(unittest.TestCase):
     Detection now requires strong evidence (dex type/method references,
     manifest permissions, entry paths)."""
     def test_no_raw_substring_tracker_matching(self):
-        src = (ROOT / 'src/com/michael/githubstore/ExtraTools.java').read_text()
+        src = (ROOT / 'src/com/markeb/store/ExtraTools.java').read_text()
         self.assertIn('DESCRIPTOR_TOKEN', src)
         self.assertIn('parseDexTables', src)
         self.assertIn('suspiciousEvidence', src)
         self.assertNotIn('matchTrackers(tail + chunk', src)
         self.assertNotIn('lowerHaystack.contains(sig[i])', src)
     def test_serious_verdict_consistent_with_score(self):
-        main = (ROOT / 'src/com/michael/githubstore/MainActivity.java').read_text()
+        main = (ROOT / 'src/com/markeb/store/MainActivity.java').read_text()
         self.assertNotIn('suspicious.size() >= 3', main)
         self.assertNotIn('suspiciousStrings(apkFile)', main)
         self.assertIn('ExtraTools.suspiciousEvidence(', main)
@@ -637,7 +637,8 @@ class ScannerEvidenceV66Tests(unittest.TestCase):
             cp = f"{td}:{jars[-1]}"
             subprocess.run([javac, '-encoding', 'UTF-8', '-cp', str(jars[-1]),
                             '-d', td,
-                            str(ROOT / 'src/com/michael/githubstore/ExtraTools.java'),
+                            str(ROOT / 'src/com/markeb/store/Compat.java'),
+                            str(ROOT / 'src/com/markeb/store/ExtraTools.java'),
                             str(ROOT / 'tests/ScannerEvidenceTest.java')],
                            check=True, capture_output=True, text=True)
             r = subprocess.run([java, '-cp', cp, 'ScannerEvidenceTest'],
@@ -645,3 +646,127 @@ class ScannerEvidenceV66Tests(unittest.TestCase):
         self.assertIn('dictionary strings are not trackers', r.stdout)
         self.assertIn('real tracker descriptors flagged', r.stdout)
         self.assertIn('ALL SCANNER EVIDENCE TESTS PASS', r.stdout)
+
+
+class HashLookupV67Tests(unittest.TestCase):
+    """v67: online hash reputation check must work with NO user API
+    key (CIRCL hashlookup); VirusTotal stays optional own-key extra,
+    no shared key embedded."""
+    def test_no_key_check_wired_into_scan(self):
+        main = (ROOT / 'src/com/markeb/store/MainActivity.java').read_text()
+        ms = (ROOT / 'src/com/markeb/store/MoreSources.java').read_text()
+        self.assertIn('https://hashlookup.circl.lu/lookup/sha256/', ms)
+        self.assertIn('MoreSources.hashLookup(r.sha256)', main)
+        self.assertIn('no key needed (CIRCL hashlookup)', main)
+        self.assertIn('unknown does not mean malicious', main)
+        self.assertIn('not a guarantee of safety', main)
+        self.assertNotIn('No VirusTotal key set; this report is the local', main)
+    def test_jvm_hashlookup_parsing_and_allowlist(self):
+        import os, shutil, subprocess, tempfile
+        home = pathlib.Path.home()
+        javac = shutil.which('javac'); java = shutil.which('java')
+        if not javac:
+            for cand in sorted((home / 'workspace/tools').glob('jdk-*/bin/javac')):
+                javac = str(cand); java = str(cand.parent / 'java'); break
+        jars = sorted((home / 'Android/sdk/platforms').glob('*/android.jar'))
+        if not javac or not jars:
+            self.skipTest('JDK/android.jar not available')
+        with tempfile.TemporaryDirectory() as td:
+            cp = f"{td}:{jars[-1]}"
+            subprocess.run([javac, '-encoding', 'UTF-8', '-cp', str(jars[-1]),
+                            '-d', td,
+                            str(ROOT / 'src/com/markeb/store/MoreSources.java'),
+                            str(ROOT / 'tests/HashLookupTest.java')],
+                           check=True, capture_output=True, text=True)
+            r = subprocess.run([java, '-cp', cp, 'HashLookupTest'],
+                               check=True, capture_output=True, text=True)
+        self.assertIn('parse trust value', r.stdout)
+        self.assertIn('parse miss as unknown', r.stdout)
+        self.assertIn('cymru parse malware hit', r.stdout)
+        self.assertIn('ALL HASHLOOKUP TESTS PASS', r.stdout)
+
+    def test_second_no_key_engine_and_vt_page(self):
+        main = (ROOT / 'src/com/markeb/store/MainActivity.java').read_text()
+        ms = (ROOT / 'src/com/markeb/store/MoreSources.java').read_text()
+        self.assertIn('malware.hash.cymru.com', ms)
+        self.assertIn('MoreSources.cymruMhr(md5)', main)
+        self.assertIn('known malware hash', main)
+        self.assertIn('virusTotalPageUrl', ms)
+        self.assertIn('Full VirusTotal report in browser', main)
+        self.assertIn('Recommendation: ', main)
+        self.assertIn('not a full multi-engine VirusTotal scan', main)
+
+    def test_forced_update_language_picker(self):
+        main = (ROOT / 'src/com/markeb/store/MainActivity.java').read_text()
+        self.assertIn('ReleaseNotes.extractSection', main)
+        self.assertIn('ReleaseNotes.renderMarkdown', main)
+        self.assertIn('for (final String code : Store.LANGUAGES)', main)
+        self.assertIn('store.setLanguage(code)', main)
+        self.assertIn('TEXT_DIRECTION_RTL', main)
+        self.assertIn('Translate these notes into my language', main)
+    def test_jvm_release_notes(self):
+        import shutil, subprocess, tempfile
+        home = pathlib.Path.home()
+        javac = shutil.which('javac'); java = shutil.which('java')
+        if not javac:
+            for cand in sorted((home / 'workspace/tools').glob('jdk-*/bin/javac')):
+                javac = str(cand); java = str(cand.parent / 'java'); break
+        if not javac:
+            self.skipTest('JDK not available')
+        with tempfile.TemporaryDirectory() as td:
+            subprocess.run([javac, '-encoding', 'UTF-8', '-d', td,
+                            str(ROOT / 'src/com/markeb/store/ReleaseNotes.java'),
+                            str(ROOT / 'tests/ReleaseNotesTest.java')],
+                           check=True, capture_output=True, text=True)
+            r = subprocess.run([java, '-cp', td, 'ReleaseNotesTest'],
+                               check=True, capture_output=True, text=True)
+        self.assertIn('extract Persian section', r.stdout)
+        self.assertIn('markdown rendered without raw syntax', r.stdout)
+        self.assertIn('ALL RELEASE NOTES TESTS PASS', r.stdout)
+
+    def test_package_renamed(self):
+        man = (ROOT / 'AndroidManifest.xml').read_text()
+        self.assertIn('package="com.markeb.store"', man)
+        self.assertIn('com.markeb.store.MainActivity', man)
+        self.assertNotIn('com.michael', man)
+        self.assertTrue((ROOT / 'src/com/markeb/store/MainActivity.java').exists())
+        self.assertIn('installs beside the old one', (ROOT / 'README.md').read_text())
+
+class AuditV67FixTests(unittest.TestCase):
+    def read(self, p):
+        return (ROOT / p).read_text()
+    def test_api21_compat(self):
+        main = self.read('src/com/markeb/store/MainActivity.java')
+        self.assertNotIn('String.join(', main)
+        self.assertTrue((ROOT / 'src/com/markeb/store/Compat.java').exists())
+        for p in (ROOT / 'src/com/markeb/store').glob('*.java'):
+            src = p.read_text()
+            self.assertNotIn(').getOrDefault(', src, p.name)
+            self.assertNotIn('String.join(', src, p.name)
+            self.assertNotIn('java.nio.file.Files', src, p.name)
+    def test_vt_zero_not_serious(self):
+        main = self.read('src/com/markeb/store/MainActivity.java')
+        self.assertIn('vtMaliciousCount(vt) > 0', main)
+    def test_assistant_force_local_network_gate(self):
+        main = self.read('src/com/markeb/store/MainActivity.java')
+        self.assertIn('assistantNetworkAllowed()', main)
+        self.assertIn('assistantForceLocal.set(forceLocal)', main)
+    def test_backup_and_download_import_caps(self):
+        store = self.read('src/com/markeb/store/Store.java')
+        self.assertIn('list.size() < 500', store)
+        self.assertIn('prefCount < 300', store)
+        dm = self.read('src/com/markeb/store/DownloadManager.java')
+        self.assertIn('enqueuePaused', dm)
+        self.assertIn('imported < 50', dm)
+    def test_official_repo_pinned_for_trust_paths(self):
+        main = self.read('src/com/markeb/store/MainActivity.java')
+        self.assertIn('final String repo = OFFICIAL_REPO;', main)
+        dn = self.read('src/com/markeb/store/DevNotifications.java')
+        self.assertIn('ashi81nz/markeb-store', dn)
+    def test_split_first_trust_confirmation(self):
+        main = self.read('src/com/markeb/store/MainActivity.java')
+        self.assertIn('splitTrustConfirmedKey', main)
+        self.assertIn('Trust this bundle', main)
+    def test_region_and_dest_log_sensitive_prefs(self):
+        store = self.read('src/com/markeb/store/Store.java')
+        self.assertIn('sensitivePrefs.edit().putString("region"', store)

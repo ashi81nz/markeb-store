@@ -1,9 +1,9 @@
 #!/bin/bash
-# Markeb Store 1.0 (versionCode 64) - Gradle-free manual build
+# Markeb Store 1.0 (versionCode 67) - Gradle-free manual build
 # Two editions from the same source:
-#   EDITION=user (default) package com.michael.githubstore
+#   EDITION=user (default) package com.markeb.store
 #     Normal user app: developer registration/tools completely hidden.
-#   EDITION=dev            package com.michael.githubstore.dev
+#   EDITION=dev            package com.markeb.store.dev
 #     Owner-only developer edition (installs beside the user edition):
 #     developer dashboard, notifications, channel tools, stats, recovery.
 # Example release builds:
@@ -52,13 +52,15 @@ echo "Using android.jar: $ANDROID_JAR"
 
 EDITION="${EDITION:-user}"
 case "$EDITION" in
-  user) PKG="com.michael.githubstore"; APP_LABEL="Markeb Store"; DEV_FLAG=false ;;
-  dev)  PKG="com.michael.githubstore.dev"; APP_LABEL="Markeb Store Dev"; DEV_FLAG=true ;;
+  user) PKG="com.markeb.store"; APP_LABEL="Markeb Store"; DEV_FLAG=false ;;
+  dev)  PKG="com.markeb.store.dev"; APP_LABEL="Markeb Store Dev"; DEV_FLAG=true ;;
   *) echo "ERROR: EDITION must be user or dev" >&2; exit 1 ;;
 esac
 echo "Edition: $EDITION ($PKG)"
 
-rm -rf gen classes dex apk compiled.zip .edition-build
+rm -rf gen classes dex compiled.zip .edition-build
+mkdir -p apk
+rm -f apk/app-unaligned.apk apk/app-aligned.apk
 mkdir -p gen classes dex apk .edition-build
 # Variant copies: manifest/res/src adjusted for the edition so both
 # editions can be installed side by side (package, provider authority,
@@ -71,25 +73,25 @@ edition, pkg, label, dev = sys.argv[1:5]
 root = pathlib.Path(".edition-build")
 man = root / "AndroidManifest.xml"
 s = man.read_text()
-s = s.replace('package="com.michael.githubstore"', f'package="{pkg}"')
-s = s.replace('android:authorities="com.michael.githubstore.provider"',
+s = s.replace('package="com.markeb.store"', f'package="{pkg}"')
+s = s.replace('android:authorities="com.markeb.store.provider"',
               f'android:authorities="{pkg}.provider"')
 man.write_text(s)
 for f in (root / "res").rglob("*.xml"):
     t = f.read_text()
-    t2 = t.replace('android:targetPackage="com.michael.githubstore"', f'android:targetPackage="{pkg}"')
+    t2 = t.replace('android:targetPackage="com.markeb.store"', f'android:targetPackage="{pkg}"')
     if f.name == "strings.xml":
         t2 = t2.replace(">Markeb Store<", f">{label}<")
     if t2 != t: f.write_text(t2)
 for f in (root / "src").rglob("*.java"):
     t = f.read_text()
-    t2 = t.replace('"com.michael.githubstore.provider"', f'"{pkg}.provider"')
-    t2 = t2.replace("content://com.michael.githubstore.provider",
+    t2 = t.replace('"com.markeb.store.provider"', f'"{pkg}.provider"')
+    t2 = t2.replace("content://com.markeb.store.provider",
                     f"content://{pkg}.provider")
-    t2 = t2.replace('"com.michael.githubstore.STOP_DOWNLOADS"',
+    t2 = t2.replace('"com.markeb.store.STOP_DOWNLOADS"',
                     f'"{pkg}.STOP_DOWNLOADS"')
     if t2 != t: f.write_text(t2)
-ed = root / "src/com/michael/githubstore/Edition.java"
+ed = root / "src/com/markeb/store/Edition.java"
 t = ed.read_text()
 t = t.replace("DEVELOPER_EDITION = false", f"DEVELOPER_EDITION = {dev}")
 t = t.replace('NAME = "user"', f'NAME = "{edition}"')
@@ -97,7 +99,7 @@ ed.write_text(t)
 PYEOF
 
 grep -q "package=\"$PKG\"" .edition-build/AndroidManifest.xml || { echo "ERROR: edition package not applied" >&2; exit 1; }
-grep -q "DEVELOPER_EDITION = $DEV_FLAG" .edition-build/src/com/michael/githubstore/Edition.java || { echo "ERROR: edition flag not applied" >&2; exit 1; }
+grep -q "DEVELOPER_EDITION = $DEV_FLAG" .edition-build/src/com/markeb/store/Edition.java || { echo "ERROR: edition flag not applied" >&2; exit 1; }
 echo "== aapt2 compile =="
 "$BT/aapt2" compile --dir .edition-build/res -o compiled.zip
 
@@ -108,10 +110,10 @@ echo "== aapt2 link =="
   --manifest .edition-build/AndroidManifest.xml \
   -A assets \
   --java gen \
-  --custom-package com.michael.githubstore \
+  --custom-package com.markeb.store \
   --min-sdk-version 21 \
   --target-sdk-version 34 \
-  --version-code 64 \
+  --version-code 67 \
   --version-name 1.0 \
   compiled.zip
 

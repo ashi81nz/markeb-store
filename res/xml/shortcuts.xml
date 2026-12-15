@@ -8,8 +8,8 @@
         android:shortcutLongLabel="@string/shortcut_search">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="com.michael.githubstore"
-            android:targetClass="com.michael.githubstore.MainActivity">
+            android:targetPackage="com.markeb.store"
+            android:targetClass="com.markeb.store.MainActivity">
             <extra android:name="shortcut" android:value="search" />
         </intent>
         <categories android:name="android.shortcut.conversation" />
@@ -22,8 +22,8 @@
         android:shortcutLongLabel="@string/shortcut_updates">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="com.michael.githubstore"
-            android:targetClass="com.michael.githubstore.MainActivity">
+            android:targetPackage="com.markeb.store"
+            android:targetClass="com.markeb.store.MainActivity">
             <extra android:name="shortcut" android:value="updates" />
         </intent>
         <categories android:name="android.shortcut.conversation" />
