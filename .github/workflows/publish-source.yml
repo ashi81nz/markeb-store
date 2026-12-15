@@ -1,0 +1,36 @@
+name: Publish extracted source
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract source zip into repository root
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/markeb-src
+          mkdir -p /tmp/markeb-src
+          unzip -q markeb-store-source-latest.zip -d /tmp/markeb-src
+          SRC=/tmp/markeb-src
+          if [ "$(find "$SRC" -mindepth 1 -maxdepth 1 | wc -l)" -eq 1 ]; then
+            ONLY="$(find "$SRC" -mindepth 1 -maxdepth 1)"
+            if [ -d "$ONLY" ]; then SRC="$ONLY"; fi
+          fi
+          find "$SRC" \( -name '*.jks' -o -name '*.keystore' -o -name '*.pem' -o -name '*.key' -o -name '.env' -o -name '.env.*' -o -name 'local.properties' -o -name 'credentials*' \) -type f -delete
+          rm -f "$SRC/README.md"
+          cp -a "$SRC"/. .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to publish."
+            exit 0
+          fi
+          git commit -m "Publish extracted Markeb Store source"
+          git push
