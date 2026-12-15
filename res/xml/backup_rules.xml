@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <exclude domain="sharedpref" path="github_store_secrets.xml" />
+    <exclude domain="sharedpref" path="github_store_downloads.xml" />
+    <exclude domain="sharedpref" path="github_store_sensitive.xml" />
+    <exclude domain="file" path="last_crash.txt" />
+</full-backup-content>

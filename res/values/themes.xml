@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.GitHubStore" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#000000</item>
+        <item name="android:colorAccent">#8B5CF6</item>
+        <item name="android:navigationBarColor">#000000</item>
+        <item name="android:statusBarColor">#000000</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:alertDialogTheme">@style/Theme.GitHubStore.Dialog</item>
+    </style>
+    <!-- Frosted-glass dialog: translucent surface, neon accent. -->
+    <style name="Theme.GitHubStore.Dialog" parent="android:Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/glass_dialog</item>
+        <item name="android:colorAccent">#6EE7C8</item>
+        <item name="android:textColorPrimary">#F7FAFF</item>
+        <item name="android:textColorSecondary">#B9C2D4</item>
+    </style>
+</resources>

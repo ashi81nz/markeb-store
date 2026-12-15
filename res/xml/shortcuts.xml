@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="search"
+        android:enabled="true"
+        android:icon="@drawable/ic_search_accent"
+        android:shortcutShortLabel="@string/shortcut_search"
+        android:shortcutLongLabel="@string/shortcut_search">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.michael.githubstore"
+            android:targetClass="com.michael.githubstore.MainActivity">
+            <extra android:name="shortcut" android:value="search" />
+        </intent>
+        <categories android:name="android.shortcut.conversation" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="updates"
+        android:enabled="true"
+        android:icon="@drawable/ic_refresh_accent"
+        android:shortcutShortLabel="@string/shortcut_updates"
+        android:shortcutLongLabel="@string/shortcut_updates">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.michael.githubstore"
+            android:targetClass="com.michael.githubstore.MainActivity">
+            <extra android:name="shortcut" android:value="updates" />
+        </intent>
+        <categories android:name="android.shortcut.conversation" />
+    </shortcut>
+</shortcuts>

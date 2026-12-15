@@ -1,0 +1,35 @@
+# Signing material — never publish
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+keystore.properties
+local.properties
+.env
+.env.*
+*backup*.zip
+# Build outputs
+apk/
+gen/
+classes/
+dex/
+.edition-build/
+compiled.zip
+*.apk
+*.aab
+*.idsig
+*.class
+*.dex
+# Previews / local artefacts
+icon-preview-*.png
+icons-preview.png
+nav-icons-preview.png
+last_crash.txt
+__pycache__/
+*.pyc
+# IDE / OS
+.idea/
+*.iml
+.DS_Store
