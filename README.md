@@ -1,16 +1,123 @@
 # Markeb Store
 
-**Version 1.0 (versionCode 66)** · Package: `com.michael.githubstore` · Developer: ****
+**Version 1.0 · versionCode 66 · Android 5.0 (API 21) and newer · Package: com.michael.githubstore · Licence: GPL-3.0**
 
-An Android app store with three main sections — GitHub, F-Droid, and
-Patched & more sources (GitLab, Codeberg, open-source patched projects, and
-user-added custom sources). Discover, download, install, and update apps with
-a glassy App Store-style interface, a built-in multi-connection download
-manager, architecture-aware file recommendations, installed-app/update
-matching, publisher identity lock, a consent-based on-device antivirus scan,
-an official channel with smart post translation, settings search, and a smart
-in-app assistant. English by default, with Persian and other languages.
-There is no bundled cracked-premium or mod catalog.
+Markeb Store is a free and open-source Android app store that brings several app sources, a powerful download manager, security checks, a smart assistant and an official channel together in one app. It is made for people who want to discover, download, install and update apps with more control over where each file comes from and what happens before it is installed. No account is required for everyday use.
+
+## Sources: three main sections
+
+- **GitHub:** apps published as releases in GitHub repositories.
+- **F-Droid:** free and open-source apps from the F-Droid catalogue.
+- **Patched and more sources:** additional sources such as **GitLab** and **Codeberg**, plus **custom sources added by the user**. This section is not a cracked-app catalogue; it does not offer a catalogue of cracked apps. Only add a custom source you trust, because you are responsible for sources you add yourself.
+
+You can enable or disable sources and manage them in the app, so the catalogue you see matches the sources you choose.
+
+## Discovery: search, categories and smart collections
+
+- **Search** apps by name across the enabled sources.
+- Browse **categories** to explore apps by type.
+- **Smart collections** group apps in useful, ready-made collections so you can find suitable apps faster.
+- **Iran VPN section/mode:** a dedicated section and mode that helps reach sources and downloads when they are unreachable from Iran.
+- Favorites and history help you return to apps you saved or viewed before.
+
+## App pages, screenshots and versions
+
+Each app page shows the information available from its source, such as the description, **screenshots**, version, size, source and release details. Where a source provides several **versions**, you can review them and choose the version you want instead of being limited to a single file. Check the publisher, source, version and permissions before installing.
+
+## Built-in download manager
+
+- **Multi-connection downloads** for faster downloading where the server allows it.
+- **Pause and resume** downloads instead of starting again from zero.
+- A **download queue** for managing several downloads in order.
+- Visible **download speed** and progress.
+- A **folder of your choice** for downloaded files.
+- Notifications for downloads and available updates.
+
+## Installation, updates and your device
+
+- Install downloaded APK files with the normal Android installer, or optionally through **Shizuku** if you already use it. Shizuku is never required.
+- **Installed-app matching:** Markeb Store matches apps already installed on your phone with apps in its sources, so it can show update information for them.
+- **Phone architecture awareness:** the store takes your device architecture into account when showing and offering suitable builds.
+- Updates are offered from the enabled sources. Android itself refuses to update an installed app with an APK signed by a different certificate; if that happens, the two copies come from different publishers.
+
+## Security
+
+- **Publisher identity lock:** the identity of an app publisher is locked and checked, helping you notice if a later file does not come from the same publisher.
+- **SHA-256 hash** checking for downloaded files where a hash is available.
+- **Signing-certificate information** so you can see who signed an APK.
+- **Built-in antivirus scanning based on evidence, with your consent:** scanning is evidence-based and runs with consent, not silently without your knowledge.
+- **Quarantine** for files that should not be installed as they are.
+- **VirusTotal is completely optional:** it works only with **your own personal VirusTotal API key**, and **only the file hash is sent — the file itself is not uploaded**. If you do not add a key, VirusTotal is not used.
+- Installing from GitHub may trigger a Play Protect warning because the app is sideloaded; make sure you downloaded Markeb Store from this official repository.
+
+These checks reduce risk but do not replace your judgement. Always check the publisher, source and requested permissions, especially for custom sources.
+
+## Smart assistant inside the app
+
+The built-in smart assistant is a full in-app helper, not just a chat box:
+
+- Answers in **Persian and English**.
+- **Guides you to the right page** for each feature and setting, instead of only describing where it is.
+- Can use **web search and GitHub data** when an answer needs current or project information.
+- **Free AI without an API key**, so you do not need to buy or enter a key to use it.
+- **Private mode with consent before sending:** nothing is sent for AI processing without your consent in private mode.
+- **Local-only mode** for keeping assistant work on the device.
+- An **offline engine** for assistant functions that can work without a connection.
+- **Photos and videos in assistant chat:** you can share photos and videos with the assistant in the chat.
+
+## Official channel
+
+The official channel works like a Telegram channel inside the app:
+
+- Posts with **text, photos, videos and voice messages**.
+- **Reactions, comments and polls** on posts.
+- **Smart translation of posts** so channel content is easier to read in your language.
+- **Developer notifications** for important announcements.
+
+## Tickets and bug reports
+
+You can send **support tickets and bug reports** from inside the app, so problems can be reported with the context needed to understand them.
+
+## GitHub account and developers
+
+- **GitHub sign-in with a browser code:** sign in by entering a code in your browser.
+- **Read-only access by default:** wider access is separate and only with your choice.
+- Signed-in users can **star** projects and **comment** where GitHub allows it.
+- **Publishing an app for developers:** developers can publish and present their apps for Markeb Store users.
+
+## Settings and personalisation
+
+- **Settings search:** find a setting by searching instead of opening every menu.
+- **Languages and fonts:** choose the app language and font.
+- **Themes and a glass interface:** light and dark themes with a glass-style interface.
+- **Region and language** options for a localised experience, including Persian with right-to-left layout.
+- A **rules gate and captcha** where they are needed to protect forms and actions.
+- **Protection for screenshots in sensitive sections.**
+- **Backup** for your app data and settings.
+- A **home-screen widget** for quick access.
+- Optional **Shizuku** support for installation.
+
+## Privacy
+
+Markeb Store has **no backend server of its own and no analytics**. No account is required for everyday use. Optional services work as described above: GitHub sign-in is read-only by default, VirusTotal only sends a hash and only with your own key, and the assistant private mode asks for consent before sending.
+
+## Download and install Markeb Store
+
+From the latest release, choose the build for your phone:
+
+- **universal** — for all devices; choose this if you are not sure.
+- **arm64-v8a** — for most modern 64-bit ARM phones.
+- **armeabi-v7a** — for older 32-bit ARM devices.
+
+Open the downloaded APK and allow installing apps from your browser or file manager if Android asks.
+
+## Build from source and licence
+
+The full source code is in this repository and in the source archive attached to the release. The project builds without Gradle, using JDK 17, Python 3, zip and the Android SDK command-line tools through build.sh; see the technical notes below. The signing keystore is not included in the source, so a locally built APK signed with a new key has a different signature from the official release. Markeb Store is free software under the **GNU General Public License, version 3 (GPL-3.0)**; see LICENSE for the full licence text.
+
+<!-- FA -->
+
+## Technical notes
 
 ## Build
 
@@ -72,54 +179,6 @@ Installing a release from GitHub may trigger a Play Protect warning because
 the app is sideloaded; verify the release SHA-256 and use
 "More details → Install anyway" only for builds from the official repository.
 
-## About Markeb Store in detail
-
-Markeb Store is a free and open-source Android app store (version 1.0, versionCode 66) that brings several app sources together in one simple app, so you do not need to visit many websites and repositories one by one. It has three main sections: GitHub, F-Droid, and Patched and more sources, which can include services such as GitLab, Codeberg, APKMirror, APKPure and Uptodown. You can browse and search apps, read their details, download and install them, and check for updates from inside the app. It works on Android 5.0 (API 21) and newer, in Persian and English with right-to-left support, and with light and dark themes.
-
-### How to use it
-
-1. Choose the sources you trust and disable the ones you do not want; advanced users can also add a custom source, but only a source they trust.
-2. Browse categories or search by name across the enabled sources.
-3. Open an app page and check its version, size, source and description before downloading.
-4. Download the APK with the built-in download manager, then install it with the Android installer or, optionally, through Shizuku.
-5. Use favorites and history to return to apps quickly, and let the app notify you about updates and downloads.
-
-### Security and privacy
-
-No account is required, there is no backend of ours and no analytics. Optional GitHub sign-in is read-only by default, and wider scopes are separate opt-ins. Before installing, you can see which source a file comes from; where available, file hashes and signing-certificate information help you confirm that a download and its updates really come from the same publisher. An optional VirusTotal check can be used with your own API key. These tools reduce risk but do not replace your judgement: check the publisher, source and requested permissions, and avoid unknown custom sources. Installing from GitHub may trigger a Play Protect warning because the app is sideloaded.
-
-### Installation and updates
-
-From the latest release, choose universal if you are not sure, arm64-v8a for most modern 64-bit phones, or armeabi-v7a for older 32-bit devices. If Android asks, allow Markeb Store to install apps. Updates are offered from the enabled sources; if Android refuses an update because the signing certificate differs, the two copies come from different publishers, and uninstalling the old copy usually removes its local data. If a download fails, check your connection, try another source, or use Iran/VPN mode when a source is unreachable. A parse error usually means the APK does not match your device or Android version, so try the universal build.
-
-### Building
-
-The project builds without Gradle, using JDK 17, Python 3, zip and the Android SDK command-line tools through build.sh, as described in the Build section above. The signing keystore is not included in the source; a locally built APK signed with a new key has a different signature from the official release.
-
-## درباره مارکب استور با جزئیات بیشتر
-
-مارکب استور یک فروشگاه اندرویدی رایگان و متن باز است (نسخه 1.0، کد نسخه 66) که چند منبع برنامه را در یک برنامه ساده کنار هم می آورد تا برای پیدا کردن هر برنامه مجبور نباشید به سایت ها و مخزن های مختلف سر بزنید. این برنامه سه بخش اصلی دارد: گیت هاب، اف دروید و بخش منابع دیگر و نسخه های پچ شده که می تواند سرویس هایی مانند گیت لب، کدبرگ، ای پی کی میرور، ای پی کی پیور و آپ تو داون را شامل شود. می توانید برنامه ها را مرور و جست وجو کنید، جزئیات آن ها را ببینید، دانلود و نصب کنید و به روزرسانی ها را از داخل خود برنامه بررسی کنید. مارکب استور روی اندروید 5.0 و جدیدتر کار می کند، فارسی و انگلیسی با پشتیبانی راست به چپ دارد و تم روشن و تیره ارائه می دهد.
-
-### روش استفاده
-
-1. منبع های مورد اعتماد خود را انتخاب کنید و منبع های ناخواسته را غیرفعال کنید؛ کاربران پیشرفته می توانند منبع سفارشی هم اضافه کنند، اما فقط منبعی که به آن اعتماد دارند.
-2. دسته بندی ها را مرور کنید یا نام برنامه را در میان منبع های فعال جست وجو کنید.
-3. صفحه هر برنامه را باز کنید و پیش از دانلود، نسخه، حجم، منبع و توضیحات آن را بررسی کنید.
-4. فایل را با مدیر دانلود داخلی بگیرید و با نصب کننده اندروید یا به صورت اختیاری با شیزوکو نصب کنید.
-5. با علاقه مندی ها و تاریخچه سریع به برنامه ها برگردید و از به روزرسانی ها و دانلودها با اعلان باخبر شوید.
-
-### امنیت و حریم خصوصی
-
-برای استفاده نیازی به حساب کاربری نیست، سرور اختصاصی و ابزار تحلیل رفتار وجود ندارد. ورود اختیاری با گیت هاب به صورت پیش فرض فقط خواندنی است و دسترسی های گسترده تر جداگانه و با انتخاب کاربر فعال می شوند. پیش از نصب می توانید ببینید هر فایل از کدام منبع می آید؛ هرجا موجود باشد، هش فایل و اطلاعات گواهی امضا کمک می کند مطمئن شوید دانلود و به روزرسانی آن واقعا از همان ناشر است. بررسی اختیاری ویروس توتال هم با کلید شخصی خودتان قابل استفاده است. این ابزارها خطر را کمتر می کنند اما جای قضاوت شما را نمی گیرند: ناشر، منبع و مجوزهای درخواستی را بررسی کنید و از منبع سفارشی ناشناخته دوری کنید. نصب از گیت هاب ممکن است به دلیل نصب خارج از فروشگاه، هشدار پلی پروتکت نشان دهد.
-
-### نصب و به روزرسانی
-
-از آخرین انتشار، اگر مطمئن نیستید نسخه یونیورسال را انتخاب کنید؛ نسخه آرم 64 برای بیشتر گوشی های جدید 64 بیتی و نسخه آرم 32 برای دستگاه های قدیمی تر است. اگر اندروید اجازه خواست، نصب برنامه از مارکب استور را فعال کنید. به روزرسانی ها از منبع های فعال پیشنهاد می شوند؛ اگر اندروید به دلیل متفاوت بودن گواهی امضا به روزرسانی را قبول نکرد، دو نسخه از دو ناشر متفاوت اند و حذف نسخه قبلی معمولا داده های محلی آن را هم پاک می کند. اگر دانلود ناموفق بود، اتصال را بررسی کنید، منبع دیگری را امتحان کنید یا وقتی منبعی در دسترس نیست از حالت ایران و وی پی ان استفاده کنید. خطای تجزیه معمولا یعنی فایل با دستگاه یا نسخه اندروید شما سازگار نیست، پس نسخه یونیورسال را امتحان کنید.
-
-### ساخت برنامه
-
-این پروژه بدون گریدل و با جاوا 17، پایتون 3، زیپ و ابزارهای خط فرمان اندروید از راه فایل ساخت ساخته می شود، همان طور که در بخش ساخت در بالا توضیح داده شده است. کلید امضا در سورس قرار ندارد؛ برنامه ای که محلی با کلید جدید ساخته شود امضایی متفاوت از انتشار رسمی خواهد داشت.
-
 ## Licence
 
 Markeb Store is free software under the **GNU General Public License,
@@ -128,40 +187,3 @@ full licence text. You may use, study, share and modify the code, and any
 distributed modified version must also be released under GPL-3.0 with its
 source code. Bundled fonts remain under the SIL Open Font License 1.1 (see
 `assets/fonts/OFL.txt` and `NOTICE.md`).
-
-## Two editions
-
-Same source, two builds:
-
-- **User edition** — package `com.michael.githubstore`, label
-  "Markeb Store". Developer registration and all developer tools are
-  completely hidden and disabled.
-- **Developer edition** — package `com.michael.githubstore.dev`, label
-  "Markeb Store Dev". For the owner only; installs beside the user
-  edition. Contains the developer dashboard, send-notification,
-  channel tools, stats and owner recovery, locked by owner
-  registration + private code / phone password.
-
-Build (JDK 17 + Android SDK required; release keystore stays outside
-the source tree and is never committed):
-
-```sh
-RELEASE=1 EDITION=user ./build.sh   # apk/markeb-store-release.apk
-RELEASE=1 EDITION=dev  ./build.sh   # apk/markeb-store-dev-release.apk
-```
-
-Release builds also need `RELEASE_KEYSTORE`, `RELEASE_KEY_ALIAS`,
-`RELEASE_STORE_PASSWORD` and `RELEASE_KEY_PASSWORD` in the
-environment. Without `RELEASE=1` a local debug-signed APK is built.
-
-## Security hardening
-
-Default OAuth is read-only (`read:user`); write and profile-edit scopes are separate opt-ins. Installs use a persistent owner/repository/package/signer identity lock, publisher-digest checks where available, hard signer-mismatch blocking, bounded API responses, a configurable download-size cap, redirect host restrictions, full split-set validation, and final hash/signer re-verification immediately before install. Sensitive/account/security preferences are stored separately from backupable settings. Runtime network/device validation remains a release gate; see `NETWORK_RUNTIME_VALIDATION.md`.
-
-## Forking
-
-This build is configured for the official Markeb Store repository and
-developer. Forks must change the built-in official repository/owner,
-OAuth Client ID, and pinned release-certificate fingerprint in the source,
-or tickets, channel posts, acceptance records, forced-update checks and
-sign-in will point at the original project.
