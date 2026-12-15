@@ -68,7 +68,7 @@ checks = [
     ("Search sort chips single parent (v55 crash fix)", "sortRow.addView(sortStars)" not in main_activity and "toolsRow.addView(sortStars)" in main_activity),
     ("Assistant composer full width fixed icons", "tidy chat composer" in main_activity and "dp(48), dp(48)" in main_activity),
     ("Channel telegram top/bottom bars", "Telegram-channel top bar" in main_activity and "Pinned Message" in main_activity and "Invite Link" in main_activity),
-    ("Manifest/build version metadata matches", 'android:versionCode="65"' in manifest and '--version-code 65' in build),
+    ("Manifest/build version metadata matches", 'android:versionCode="66"' in manifest and '--version-code 66' in build),
     ("Third patched source segment persisted", '"patched"' in main_activity and "patchedSource()" in main_activity and "Patched & more" in main_activity),
     ("Settings magnifier search fa/en", "openSettingsSearch" in main_activity and "settingsSearchHeader" in main_activity and "Block screenshots on sensitive sections" in main_activity),
     ("Patched tab screens scrollable (v57 stuck-page fix)", main_activity.count("return scrollWith(col);") >= 11 and "bare column was" in main_activity),
@@ -225,7 +225,7 @@ check("Split full validation", "Exactly one base APK is required" in main_activi
 check("Sensitive prefs separated from backup", "github_store_sensitive" in store_src and "github_store_sensitive.xml" in read("res/xml/backup_rules.xml"))
 check("Secret key invalidation recovery", "key-invalidated-relogin-required" in secret_src)
 check("Account switch cache clearing", "clearAccountScopedCache" in store_src and "clearEtagCache" in github_api)
-check("Docs versionCode 65", "versionCode 65" in read("README.md") and "versionCode 65" in read("SECURITY.md"))
+check("Docs versionCode 66", "versionCode 66" in read("README.md") and "versionCode 66" in read("SECURITY.md"))
 check("Network validation honest NOT RUN", "NOT RUN on a physical Android device" in read("NETWORK_RUNTIME_VALIDATION.md"))
 
 # v59 legal-gate captcha fix checks
@@ -239,10 +239,16 @@ check("Captcha code preserved across re-render", "renderCaptcha" in main_activit
 check("Gate safe getters read prefsFor file", all(x in store_src for x in ("prefsFor(key).getInt(key, def)","prefsFor(key).getBoolean(key, def)","prefsFor(key).getLong(key, def)")) and "return prefs.getInt(key" not in store_src)
 check("Gate acceptance read-back verified", "legalGateAcceptedVersion() >= version" in store_src and ".commit() && regionGateDone()" in store_src)
 check("Gate failure status on screen", "Your acceptance could not be saved; tap" in main_activity and "regionStatus" in main_activity)
-check("Docs versionCode 65", "versionCode 65" in read("README.md") and "versionCode 65" in read("SECURITY.md"))
+check("Docs versionCode 66", "versionCode 66" in read("README.md") and "versionCode 66" in read("SECURITY.md"))
 
 # v62 full user-text review checks
 check("Texts three sources and patched", all(x in main_activity for x in ("three main sections: GitHub, F-Droid", "Patched & more sources", "no bundled cracked-premium")))
 check("Texts region translation settings search", all(x in main_activity for x in ("chosen once, mandatorily", "Smart channel-post translation", "settings search", "magnifier at the top of Account")))
 check("Texts antivirus identity OAuth screenshot", all(x in main_activity for x in ("consent-based on-device antivirus scan", "publisher identity lock", "read-only by default (read:user)", "Block screenshots on sensitive sections")))
 check("Docs no stale boot permission", "RECEIVE_BOOT_COMPLETED" not in read("SECURITY.md") and "RECEIVE_BOOT_COMPLETED" not in read("AndroidManifest.xml"))
+
+# v66 scanner false-positive fix checks
+check("Scanner evidence-based trackers", "DESCRIPTOR_TOKEN" in extra_tools and "parseDexTables" in extra_tools and "matchTrackers(tail + chunk" not in extra_tools and "lowerHaystack.contains(sig[i])" not in extra_tools)
+check("Scanner suspicious evidence strong only", "suspiciousEvidence" in extra_tools and "Ljava/lang/Runtime;" in extra_tools and "suspiciousStrings(apkFile)" not in main_activity)
+check("Serious verdict consistent with score", "suspicious.size() >= 3" not in main_activity and 'suspicious.contains("Runtime.exec")' in main_activity)
+check("Scanner evidence documented", "evidence-based, v66" in read("SECURITY.md"))

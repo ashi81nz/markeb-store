@@ -162,8 +162,11 @@ public final class ExtraTools {
     // Tracker detection
     // =====================================================================
 
-    // Display name -> lowercase substrings matched against zip entry names and
-    // dex string content (both "com/google/..." and "com.google..." forms).
+    // Display name -> signature fragments. Since v66 these are matched
+    // ONLY as strong evidence (real class descriptors / qualified class
+    // names / entry paths), never as raw substrings of dex strings, so a
+    // dictionary/blocklist mentioning them is not flagged as containing
+    // the trackers.
     private static final String[][] TRACKER_SIGNATURES = {
         {"Google Analytics", "google/android/gms/analytics", "com.google.android.gms.analytics",
             "google-analytics", "analytics.google.com"},
@@ -228,43 +231,132 @@ public final class ExtraTools {
     }
 
     /**
-     * Detect trackers in arbitrary strings (zip entry names, dex strings,
-     * class names...). Case-insensitive substring match. Returns display
-     * names, de-duplicated, in signature-table order. Never null.
+     * Detect trackers from STRONG evidence only (v66 false-positive fix).
+     * A mere mention of a tracker name / package fragment as a string
+     * literal — e.g. this app's own scanner dictionary, a blocklist, or
+     * documentation text inside another app — is NOT tracker presence.
+     * Evidence that counts: a real class descriptor
+     * (Lcom/google/firebase/analytics/FirebaseAnalytics;), a fully
+     * qualified class name with a class segment
+     * (com.google.firebase.analytics.FirebaseAnalytics), a slash class
+     * path ending in a class name, or a real zip entry path under
+     * assets/lib/res/META-INF. Returns display names, de-duplicated, in
+     * signature-table order. Never null.
      */
     public static List<String> detectTrackers(List<String> namesOrStrings) {
         List<String> found = new ArrayList<String>();
         if (namesOrStrings == null || namesOrStrings.isEmpty()) return found;
         StringBuilder joined = new StringBuilder();
         for (String s : namesOrStrings) {
-            if (s != null) joined.append(s.toLowerCase(Locale.US)).append('\n');
+            if (s != null) {
+                joined.append(s).append('\n');
+                matchTrackerEntryName(s, found);
+            }
             if (joined.length() > 4 * 1024 * 1024) break; // stay memory-light
         }
         matchTrackers(joined.toString(), found);
-        return found;
+        return orderedTrackers(found);
     }
 
     /** Single-string overload of {@link #detectTrackers(List)}. */
     public static List<String> detectTrackers(String text) {
         List<String> found = new ArrayList<String>();
         if (text != null && text.length() > 0) {
-            matchTrackers(text.toLowerCase(Locale.US), found);
+            matchTrackers(text, found);
+            matchTrackerEntryName(text, found);
         }
-        return found;
+        return orderedTrackers(found);
     }
 
-    private static void matchTrackers(String lowerHaystack, List<String> found) {
+    private static List<String> orderedTrackers(List<String> found) {
+        List<String> ordered = new ArrayList<String>();
+        for (String[] sig : TRACKER_SIGNATURES)
+            if (found.contains(sig[0])) ordered.add(sig[0]);
+        return ordered;
+    }
+
+    private static final Pattern DESCRIPTOR_TOKEN =
+            Pattern.compile("L[A-Za-z0-9_$/]+;");
+
+    /** Strong-evidence match against free text / dex string content. */
+    private static void matchTrackers(String text, List<String> found) {
+        if (text == null || text.isEmpty()) return;
+        // Real class descriptors present in the text (dex type references
+        // or descriptor literals), lowercased for package matching.
+        List<String> descriptors = new ArrayList<String>();
+        Matcher m = DESCRIPTOR_TOKEN.matcher(text);
+        while (m.find() && descriptors.size() < 200000)
+            descriptors.add(m.group().toLowerCase(Locale.US));
+        for (String[] sig : TRACKER_SIGNATURES) {
+            if (found.contains(sig[0])) continue;
+            for (int i = 1; i < sig.length && !found.contains(sig[0]); i++) {
+                String pat = sig[i];
+                if (pat.contains("/")) {
+                    for (String d : descriptors)
+                        if (d.contains(pat)) { found.add(sig[0]); break; }
+                    // Slash class path ending in a class name, e.g.
+                    // com/google/firebase/analytics/FirebaseAnalytics
+                    if (!found.contains(sig[0]) && Pattern.compile(
+                            Pattern.quote(pat) + "/[A-Z]").matcher(text).find())
+                        found.add(sig[0]);
+                } else if (pat.contains(".")) {
+                    // Fully qualified class name: package + ".ClassName".
+                    // The bare package fragment (dictionary entry) and
+                    // bare domains do not count.
+                    if (Pattern.compile(Pattern.quote(pat) + "\\.[A-Z]")
+                            .matcher(text).find())
+                        found.add(sig[0]);
+                } else {
+                    // Bare word (crashlytics, admob, ...): only as a
+                    // package segment of a real class descriptor.
+                    for (String d : descriptors)
+                        if (d.contains("/" + pat + "/")
+                                || d.contains("/" + pat + ";")
+                                || d.startsWith("l" + pat + "/")) {
+                            found.add(sig[0]); break;
+                        }
+                }
+            }
+        }
+    }
+
+    /** Zip-entry evidence: tracker package path inside a real entry name
+     *  under assets/, lib/, res/ or META-INF/. A bare dictionary string
+     *  such as "com/google/firebase" is not an entry path and never
+     *  matches here. */
+    private static void matchTrackerEntryName(String name, List<String> found) {
+        if (name == null) return;
+        String lower = name.toLowerCase(Locale.US);
+        if (!(lower.startsWith("assets/") || lower.startsWith("lib/")
+                || lower.startsWith("res/") || lower.startsWith("meta-inf/")
+                || lower.contains("/assets/") || lower.contains("/lib/")))
+            return;
+        String padded = "/" + lower;
         for (String[] sig : TRACKER_SIGNATURES) {
             if (found.contains(sig[0])) continue;
             for (int i = 1; i < sig.length; i++) {
-                if (lowerHaystack.contains(sig[i])) { found.add(sig[0]); break; }
+                String pat = sig[i];
+                boolean hit;
+                if (pat.contains("/"))
+                    hit = padded.contains("/" + pat + "/")
+                            || padded.contains("/" + pat + ".");
+                else if (pat.contains("."))
+                    hit = false; // dotted/domain fragments are not paths
+                else
+                    hit = padded.contains("/" + pat + "/")
+                            || padded.contains("/" + pat + ".")
+                            || padded.contains("/" + pat + "-");
+                if (hit) { found.add(sig[0]); break; }
             }
         }
     }
 
     /**
-     * Scan an APK file: zip entry names plus the raw string content of every
-     * classes*.dex (chunked, streamed, capped at ~256 MB scanned, so big APKs stay safe).
+     * Scan an APK file for trackers using strong evidence only: zip entry
+     * paths plus the dex TYPE table (real class descriptors the code
+     * defines or references). String literals that merely mention a
+     * tracker (scanner dictionaries, blocklists, docs) never count.
+     * Falls back to descriptor-token matching if a dex cannot be parsed.
      * Returns tracker display names. Off UI thread. Never null.
      */
     public static List<String> scanApkTrackers(File apk) {
@@ -273,7 +365,6 @@ public final class ExtraTools {
         ZipFile zip = null;
         try {
             zip = new ZipFile(apk);
-            List<String> entryNames = new ArrayList<String>();
             List<ZipEntry> dexEntries = new ArrayList<ZipEntry>();
             Enumeration<? extends ZipEntry> en = zip.entries();
             int count = 0;
@@ -282,52 +373,254 @@ public final class ExtraTools {
                 count++;
                 String name = e.getName();
                 if (name == null) continue;
-                entryNames.add(name);
-                String lower = name.toLowerCase(Locale.US);
-                if (lower.endsWith(".dex")) dexEntries.add(e);
+                matchTrackerEntryName(name, found);
+                if (name.toLowerCase(Locale.US).endsWith(".dex"))
+                    dexEntries.add(e);
             }
-            matchTrackers(joinLower(entryNames), found);
-
             long budget = 256L * 1024 * 1024;
             for (ZipEntry dex : dexEntries) {
                 if (budget <= 0) break;
                 if (found.size() >= TRACKER_SIGNATURES.length) break;
-                budget -= scanDexEntry(zip, dex, budget, found);
+                byte[] data = readEntryBounded(zip, dex, budget);
+                if (data == null) continue;
+                budget -= data.length;
+                DexTables tables = parseDexTables(data);
+                if (tables != null && !tables.types.isEmpty()) {
+                    StringBuilder sb = new StringBuilder();
+                    for (String t : tables.types) sb.append(t).append('\n');
+                    matchTrackers(sb.toString(), found);
+                } else {
+                    // Unparseable dex: descriptor tokens only, never raw
+                    // substring mentions.
+                    matchTrackers(new String(data, "ISO-8859-1"), found);
+                }
             }
         } catch (Exception e) {
             // fall through with whatever was found
         } finally {
             if (zip != null) try { zip.close(); } catch (Exception ignored) { }
         }
-        // Return in signature-table order regardless of discovery order.
-        List<String> ordered = new ArrayList<String>();
-        for (String[] sig : TRACKER_SIGNATURES) if (found.contains(sig[0])) ordered.add(sig[0]);
-        return ordered;
+        return orderedTrackers(found);
     }
 
-    /** Scan one dex entry in chunks with overlap; returns bytes consumed. */
-    private static long scanDexEntry(ZipFile zip, ZipEntry entry, long budget, List<String> found) {
+    private static byte[] readEntryBounded(ZipFile zip, ZipEntry entry,
+                                           long budget) {
+        long size = entry.getSize();
+        if (size > budget || size > 256L * 1024 * 1024) return null;
         InputStream in = null;
-        long consumed = 0;
         try {
             in = new BufferedInputStream(zip.getInputStream(entry));
+            ByteArrayOutputStream bos = new ByteArrayOutputStream();
             byte[] buf = new byte[256 * 1024];
-            String tail = "";
             int n;
-            while (consumed < budget && (n = in.read(buf)) > 0) {
-                consumed += n;
-                // ISO-8859-1 maps bytes 1:1, so ASCII class descriptors survive.
-                String chunk = new String(buf, 0, n, "ISO-8859-1").toLowerCase(Locale.US);
-                matchTrackers(tail + chunk, found);
-                tail = chunk.length() > 512 ? chunk.substring(chunk.length() - 512) : chunk;
-                if (found.size() >= TRACKER_SIGNATURES.length) break;
+            while ((n = in.read(buf)) > 0) {
+                bos.write(buf, 0, n);
+                if (bos.size() > budget) return null;
             }
+            return bos.toByteArray();
         } catch (Exception e) {
-            // partial scan is fine
+            return null;
         } finally {
             closeQuietly(in);
         }
-        return consumed;
+    }
+
+    // =====================================================================
+    // Dex table parsing + suspicious-behaviour evidence (v66)
+    // =====================================================================
+
+    /** Parsed dex string/type/method tables (bounded, never executes). */
+    static final class DexTables {
+        final List<String> strings = new ArrayList<String>();
+        final List<String> types = new ArrayList<String>();
+        /** "Lclass/descriptor;->methodName" for every method reference. */
+        final Set<String> methods = new LinkedHashSet<String>();
+    }
+
+    private static int u32(byte[] d, int off) {
+        return (d[off] & 0xFF) | ((d[off + 1] & 0xFF) << 8)
+                | ((d[off + 2] & 0xFF) << 16) | ((d[off + 3] & 0xFF) << 24);
+    }
+
+    private static int u16(byte[] d, int off) {
+        return (d[off] & 0xFF) | ((d[off + 1] & 0xFF) << 8);
+    }
+
+    /** Parse dex header + string_ids/type_ids/method_ids. Null if the
+     *  bytes are not a plausible dex. All offsets/sizes are bounds- and
+     *  cap-checked so a hostile file cannot exhaust memory. */
+    static DexTables parseDexTables(byte[] d) {
+        try {
+            if (d == null || d.length < 0x70) return null;
+            if (d[0] != 'd' || d[1] != 'e' || d[2] != 'x' || d[3] != '\n')
+                return null;
+            int stringCount = u32(d, 0x38), stringOff = u32(d, 0x3C);
+            int typeCount = u32(d, 0x40), typeOff = u32(d, 0x44);
+            int methodCount = u32(d, 0x58), methodOff = u32(d, 0x5C);
+            if (stringCount < 0 || stringCount > 400000
+                    || typeCount < 0 || typeCount > 200000
+                    || methodCount < 0 || methodCount > 400000) return null;
+            if (stringOff < 0 || (long) stringOff + 4L * stringCount > d.length
+                    || typeOff < 0 || (long) typeOff + 4L * typeCount > d.length
+                    || methodOff < 0
+                    || (long) methodOff + 8L * methodCount > d.length)
+                return null;
+            DexTables t = new DexTables();
+            for (int i = 0; i < stringCount; i++) {
+                int off = u32(d, stringOff + 4 * i);
+                t.strings.add(readDexString(d, off));
+            }
+            for (int i = 0; i < typeCount; i++) {
+                int idx = u32(d, typeOff + 4 * i);
+                if (idx >= 0 && idx < t.strings.size())
+                    t.types.add(t.strings.get(idx));
+            }
+            for (int i = 0; i < methodCount; i++) {
+                int off = methodOff + 8 * i;
+                int classIdx = u16(d, off);
+                int nameIdx = u32(d, off + 4);
+                if (classIdx < t.types.size()
+                        && nameIdx >= 0 && nameIdx < t.strings.size())
+                    t.methods.add(t.types.get(classIdx) + "->"
+                            + t.strings.get(nameIdx));
+            }
+            return t;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static String readDexString(byte[] d, int off) {
+        try {
+            if (off < 0 || off >= d.length) return "";
+            int pos = off;
+            // uleb128 UTF-16 length (value not needed; bytes are NUL-ended)
+            for (int i = 0; i < 5 && pos < d.length; i++) {
+                int b = d[pos++] & 0xFF;
+                if ((b & 0x80) == 0) break;
+            }
+            int start = pos;
+            while (pos < d.length && d[pos] != 0 && pos - start < 8192) pos++;
+            return new String(d, start, pos - start, "UTF-8");
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private static boolean hasMethod(Set<String> methods, String cls,
+                                     String... names) {
+        for (String n : names)
+            if (methods.contains(cls + "->" + n)) return true;
+        return false;
+    }
+
+    /**
+     * Suspicious-behaviour evidence for the pre-install scan, strong
+     * evidence only (v66): real dex method/type references and real
+     * manifest permissions. String literals that merely mention a marker
+     * (this app's own scanner dictionary is the classic case) never
+     * count: "Runtime.exec" needs a Runtime.exec/ProcessBuilder method
+     * reference, "loadLibrary" a System.loadLibrary reference,
+     * DexClassLoader/AccessibilityService a type reference, SEND_SMS /
+     * REQUEST_INSTALL_PACKAGES the actual manifest permission, "/system/
+     * bin/su" the string PLUS a process-exec reference, and "http://"
+     * a real cleartext URL string with a non-allowlisted host.
+     * {@code manifestPermissions} may be null. Never null.
+     */
+    public static List<String> suspiciousEvidence(File apk,
+            java.util.Collection<String> manifestPermissions) {
+        List<String> out = new ArrayList<String>();
+        boolean exec = false, suString = false, cleartext = false;
+        if (apk != null && apk.isFile()) {
+            ZipFile zip = null;
+            try {
+                zip = new ZipFile(apk);
+                Enumeration<? extends ZipEntry> en = zip.entries();
+                long budget = 256L * 1024 * 1024;
+                int scanned = 0;
+                while (en.hasMoreElements() && scanned < 12 && budget > 0) {
+                    ZipEntry e = en.nextElement();
+                    if (e.getName() == null
+                            || !e.getName().toLowerCase(Locale.US)
+                                    .endsWith(".dex")) continue;
+                    byte[] data = readEntryBounded(zip, e, budget);
+                    if (data == null) continue;
+                    budget -= data.length;
+                    scanned++;
+                    DexTables t = parseDexTables(data);
+                    if (t == null) continue;
+                    if (hasMethod(t.methods, "Ljava/lang/Runtime;", "exec")
+                            || hasMethod(t.methods,
+                                    "Ljava/lang/ProcessBuilder;", "start"))
+                        exec = true;
+                    if (hasMethod(t.methods, "Ljava/lang/System;",
+                            "loadLibrary", "load")
+                            && !out.contains("loadLibrary"))
+                        out.add("loadLibrary");
+                    for (String type : t.types) {
+                        if ((type.contains("DexClassLoader;")
+                                || type.contains("InMemoryDexClassLoader;"))
+                                && !out.contains("DexClassLoader"))
+                            out.add("DexClassLoader");
+                        if ("Landroid/accessibilityservice/AccessibilityService;"
+                                .equals(type)
+                                && !out.contains("AccessibilityService"))
+                            out.add("AccessibilityService");
+                    }
+                    for (String str : t.strings) {
+                        if ("/system/bin/su".equals(str)
+                                || "/system/xbin/su".equals(str)
+                                || "su".equals(str)) suString = true;
+                        if (!cleartext && isCleartextUrl(str))
+                            cleartext = true;
+                    }
+                }
+            } catch (Exception ignored) {
+                // partial evidence is fine
+            } finally {
+                if (zip != null) try { zip.close(); } catch (Exception ignored) { }
+            }
+        }
+        List<String> ordered = new ArrayList<String>();
+        if (exec) ordered.add("Runtime.exec");
+        if (exec && suString) ordered.add("/system/bin/su");
+        if (out.contains("DexClassLoader")) ordered.add("DexClassLoader");
+        if (out.contains("loadLibrary")) ordered.add("loadLibrary");
+        if (manifestPermissions != null) {
+            for (String p : manifestPermissions) {
+                if (p != null && p.endsWith("SEND_SMS")
+                        && !ordered.contains("SEND_SMS"))
+                    ordered.add("SEND_SMS");
+                if (p != null && p.endsWith("REQUEST_INSTALL_PACKAGES")
+                        && !ordered.contains("REQUEST_INSTALL_PACKAGES"))
+                    ordered.add("REQUEST_INSTALL_PACKAGES");
+            }
+        }
+        if (out.contains("AccessibilityService"))
+            ordered.add("AccessibilityService");
+        if (cleartext) ordered.add("http://");
+        return ordered;
+    }
+
+    /** Real cleartext URL string (http://host...), excluding XML/schema/
+     *  licence/example hosts and github.com normalisation strings. The
+     *  bare marker "http://" (dictionary literal) has no host. */
+    private static boolean isCleartextUrl(String s) {
+        if (s == null || !s.startsWith("http://")) return false;
+        String rest = s.substring(7);
+        int end = rest.length();
+        for (int i = 0; i < rest.length(); i++) {
+            char c = rest.charAt(i);
+            if (c == '/' || c == ':' || c == '?' || c == '#'
+                    || c == ' ' || c == '"' || c == '\'') { end = i; break; }
+        }
+        String host = rest.substring(0, end).toLowerCase(Locale.US);
+        if (host.length() < 4 || !host.contains(".")) return false;
+        return !(host.equals("schemas.android.com")
+                || host.equals("www.w3.org") || host.equals("w3.org")
+                || host.equals("apache.org") || host.equals("www.apache.org")
+                || host.equals("github.com") || host.equals("example.com")
+                || host.equals("example.org") || host.equals("localhost"));
     }
 
     /** 0..100 privacy score from a tracker list (100 = none found). */

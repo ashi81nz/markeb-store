@@ -481,8 +481,8 @@ class AuditV58Tests(unittest.TestCase):
         self.assertIn('clearAccountScopedCache', store)
         self.assertIn('GitHubApi.clearEtagCache()', store)
     def test_docs_current_and_honest(self):
-        self.assertIn('versionCode 64', (ROOT/'README.md').read_text())
-        self.assertIn('versionCode 64', (ROOT/'SECURITY.md').read_text())
+        self.assertIn('versionCode 66', (ROOT/'README.md').read_text())
+        self.assertIn('versionCode 66', (ROOT/'SECURITY.md').read_text())
         self.assertIn('NOT RUN on a physical Android device', (ROOT/'NETWORK_RUNTIME_VALIDATION.md').read_text())
         self.assertIn('sensitive-section screenshot blocking is', (ROOT/'SECURITY.md').read_text())
 
@@ -600,3 +600,48 @@ class AuditV63Tests(unittest.TestCase):
         src = (ROOT / 'src/com/michael/githubstore/MainActivity.java').read_text()
         self.assertIn('Deleted posts are closed issues', src)
         self.assertIn('channelFetch(feedForChannel, renderChannelAgain, true)', src)
+
+
+class ScannerEvidenceV66Tests(unittest.TestCase):
+    """v66: the app's own antivirus labelled the official v65 update
+    dangerous (score 91/100) because tracker/marker detection was raw
+    substring matching over dex strings, so the scanner's own dictionary
+    literals counted as containing every tracker + suspicious behaviour.
+    Detection now requires strong evidence (dex type/method references,
+    manifest permissions, entry paths)."""
+    def test_no_raw_substring_tracker_matching(self):
+        src = (ROOT / 'src/com/michael/githubstore/ExtraTools.java').read_text()
+        self.assertIn('DESCRIPTOR_TOKEN', src)
+        self.assertIn('parseDexTables', src)
+        self.assertIn('suspiciousEvidence', src)
+        self.assertNotIn('matchTrackers(tail + chunk', src)
+        self.assertNotIn('lowerHaystack.contains(sig[i])', src)
+    def test_serious_verdict_consistent_with_score(self):
+        main = (ROOT / 'src/com/michael/githubstore/MainActivity.java').read_text()
+        self.assertNotIn('suspicious.size() >= 3', main)
+        self.assertNotIn('suspiciousStrings(apkFile)', main)
+        self.assertIn('ExtraTools.suspiciousEvidence(', main)
+        self.assertIn('suspicious.contains("Runtime.exec")', main)
+    def test_jvm_dictionary_vs_real_evidence(self):
+        import os, shutil, subprocess, tempfile
+        home = pathlib.Path.home()
+        javac = shutil.which('javac')
+        java = shutil.which('java')
+        if not javac:
+            for cand in sorted((home / 'workspace/tools').glob('jdk-*/bin/javac')):
+                javac = str(cand); java = str(cand.parent / 'java'); break
+        jars = sorted((home / 'Android/sdk/platforms').glob('*/android.jar'))
+        if not javac or not jars:
+            self.skipTest('JDK/android.jar not available')
+        with tempfile.TemporaryDirectory() as td:
+            cp = f"{td}:{jars[-1]}"
+            subprocess.run([javac, '-encoding', 'UTF-8', '-cp', str(jars[-1]),
+                            '-d', td,
+                            str(ROOT / 'src/com/michael/githubstore/ExtraTools.java'),
+                            str(ROOT / 'tests/ScannerEvidenceTest.java')],
+                           check=True, capture_output=True, text=True)
+            r = subprocess.run([java, '-cp', cp, 'ScannerEvidenceTest'],
+                               check=True, capture_output=True, text=True)
+        self.assertIn('dictionary strings are not trackers', r.stdout)
+        self.assertIn('real tracker descriptors flagged', r.stdout)
+        self.assertIn('ALL SCANNER EVIDENCE TESTS PASS', r.stdout)

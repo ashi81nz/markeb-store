@@ -1,6 +1,6 @@
 # Security Policy — Markeb Store
 
-Version 1.0 (versionCode 65) · Package `com.michael.githubstore` · Developer: ASHKAN
+Version 1.0 (versionCode 66) · Package `com.michael.githubstore` · Developer: ASHKAN
 
 ## Reporting a vulnerability
 
@@ -63,6 +63,17 @@ passwords, or private keys in a report.
   extracted sizes, and per-part hashes rechecked while streaming into the
   PackageInstaller session. Immediately before install, file hash, signer
   set, policy, and identity lock are recomputed (TOCTOU guard).
+- **Pre-install antivirus scan (evidence-based, v66):** tracker and
+  suspicious-behaviour detection requires strong evidence — real dex
+  class descriptors (type table), real method references
+  (e.g. `Runtime.exec`, `System.loadLibrary`), real manifest
+  permissions, or real entry paths. A string literal that merely
+  mentions a tracker/marker name (scanner dictionaries, blocklists,
+  documentation) is never counted as containing it, and the serious
+  verdict is reserved for strong evidence (low score, debuggable/
+  testOnly, unsigned, new dangerous permissions, exec+root-shell or
+  dynamic-loading+exec combinations, VirusTotal malicious), so a
+  high-scoring file cannot be labelled dangerous from weak mentions.
 - **Network:** the GitHub token is sent only to the exact hosts
   `api.github.com` / `uploads.github.com`, over HTTPS, without following
   redirects on authenticated requests. Cleartext traffic is disabled.

@@ -1,6 +1,6 @@
 # Markeb Store
 
-**Version 1.0 (versionCode 65)** · Package: `com.michael.githubstore` · Developer: ****
+**Version 1.0 (versionCode 66)** · Package: `com.michael.githubstore` · Developer: ****
 
 An Android app store with three main sections — GitHub, F-Droid, and
 Patched & more sources (GitLab, Codeberg, open-source patched projects, and
@@ -74,7 +74,7 @@ the app is sideloaded; verify the release SHA-256 and use
 
 ## About Markeb Store in detail
 
-Markeb Store is a free and open-source Android app store that brings several app sources together in one simple app, so you do not need to visit many websites and repositories one by one. It has three main sections: GitHub, F-Droid, and Patched and more sources, which can include services such as GitLab, APKMirror, APKPure and Uptodown. You can browse and search apps, read their details, download and install them, and check for updates from inside the app. It works on Android 5.0 (API 21) and newer, in Persian and English with right-to-left support, and with light and dark themes.
+Markeb Store is a free and open-source Android app store (version 1.0, versionCode 66) that brings several app sources together in one simple app, so you do not need to visit many websites and repositories one by one. It has three main sections: GitHub, F-Droid, and Patched and more sources, which can include services such as GitLab, Codeberg, APKMirror, APKPure and Uptodown. You can browse and search apps, read their details, download and install them, and check for updates from inside the app. It works on Android 5.0 (API 21) and newer, in Persian and English with right-to-left support, and with light and dark themes.
 
 ### How to use it
 
@@ -98,7 +98,7 @@ The project builds without Gradle, using JDK 17, Python 3, zip and the Android S
 
 ## درباره مارکب استور با جزئیات بیشتر
 
-مارکب استور یک فروشگاه اندرویدی رایگان و متن باز است که چند منبع برنامه را در یک برنامه ساده کنار هم می آورد تا برای پیدا کردن هر برنامه مجبور نباشید به سایت ها و مخزن های مختلف سر بزنید. این برنامه سه بخش اصلی دارد: گیت هاب، اف دروید و بخش منابع دیگر و نسخه های پچ شده که می تواند سرویس هایی مانند گیت لب، ای پی کی میرور، ای پی کی پیور و آپ تو داون را شامل شود. می توانید برنامه ها را مرور و جست وجو کنید، جزئیات آن ها را ببینید، دانلود و نصب کنید و به روزرسانی ها را از داخل خود برنامه بررسی کنید. مارکب استور روی اندروید 5.0 و جدیدتر کار می کند، فارسی و انگلیسی با پشتیبانی راست به چپ دارد و تم روشن و تیره ارائه می دهد.
+مارکب استور یک فروشگاه اندرویدی رایگان و متن باز است (نسخه 1.0، کد نسخه 66) که چند منبع برنامه را در یک برنامه ساده کنار هم می آورد تا برای پیدا کردن هر برنامه مجبور نباشید به سایت ها و مخزن های مختلف سر بزنید. این برنامه سه بخش اصلی دارد: گیت هاب، اف دروید و بخش منابع دیگر و نسخه های پچ شده که می تواند سرویس هایی مانند گیت لب، کدبرگ، ای پی کی میرور، ای پی کی پیور و آپ تو داون را شامل شود. می توانید برنامه ها را مرور و جست وجو کنید، جزئیات آن ها را ببینید، دانلود و نصب کنید و به روزرسانی ها را از داخل خود برنامه بررسی کنید. مارکب استور روی اندروید 5.0 و جدیدتر کار می کند، فارسی و انگلیسی با پشتیبانی راست به چپ دارد و تم روشن و تیره ارائه می دهد.
 
 ### روش استفاده
 

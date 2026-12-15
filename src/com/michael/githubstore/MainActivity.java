@@ -10082,10 +10082,10 @@ public class MainActivity extends Activity {
         new AlertDialog.Builder(this)
                 .setTitle(t("اسکن ضدویروس فایل دانلودشده؟",
                         "Antivirus-scan the downloaded file?"))
-                .setMessage(t("قبل از نصب، فایل روی خود گوشی عمیق بررسی می‌شود: مجوزها، امضا، کامپوننت‌های باز، کتابخانه‌های بومی، ردیاب‌ها و رشته‌ها/آدرس‌های مشکوک."
+                .setMessage(t("قبل از نصب، فایل روی خود گوشی عمیق بررسی می‌شود: مجوزها، امضا، کامپوننت‌های باز، کتابخانه‌های بومی، ردیاب‌ها و نشانه‌های مشکوک با مدرک واقعی (کلاس/متد/مجوز)، نه صرفاً اسمشان در متن برنامه."
                                 + (hasVt ? " هش فایل (نه خود فایل) هم با کلید خودت در VirusTotal چک می‌شود." : "")
                                 + "\n\nاین بررسی ایستاست و هیچ ضدویروسی امنیت صددرصدی را تضمین نمی‌کند.",
-                        "Before installing, the file is deeply scanned on this phone: permissions, signer, exported components, native libraries, trackers and suspicious strings/URLs."
+                        "Before installing, the file is deeply scanned on this phone: permissions, signer, exported components, native libraries, trackers and suspicious signs from real evidence (classes/methods/permissions), not mere name mentions in app text."
                                 + (hasVt ? " The file hash (not the file) is also checked on VirusTotal with your own key." : "")
                                 + "\n\nThis is static analysis; no antivirus can guarantee 100% safety."))
                 .setPositiveButton(t("اسکن کن", "Scan"),
@@ -10114,7 +10114,8 @@ public class MainActivity extends Activity {
             ScanResult r = scanApk(apkFile);
             java.util.List<String> trackers = new java.util.ArrayList<>();
             try { trackers = ExtraTools.scanApkTrackers(apkFile); } catch (Throwable ignored) {}
-            java.util.List<String> suspicious = suspiciousStrings(apkFile);
+            java.util.List<String> suspicious = ExtraTools.suspiciousEvidence(
+                    apkFile, r.allPerms);
             String vt = "";
             try {
                 if (!store.getVirusTotalKey().isEmpty() && !r.sha256.isEmpty()) {
@@ -10129,8 +10130,17 @@ public class MainActivity extends Activity {
                 vt = t("VirusTotal چک نشد: ", "VirusTotal check failed: ")
                         + e.getMessage();
             }
+            // Serious verdict only for strong evidence, consistent with
+            // the score (v66): a high score must never read «خطرناک»
+            // from weak string mentions. Trackers/suspicious signs are
+            // listed for information; they escalate only in dangerous
+            // combination (process exec + root shell, or dynamic code
+            // loading + process exec).
             boolean serious = r.score < 55 || r.debuggable || r.testOnly
-                    || !r.newDangerous.isEmpty() || suspicious.size() >= 3
+                    || !r.signed || !r.newDangerous.isEmpty()
+                    || (suspicious.contains("Runtime.exec")
+                            && (suspicious.contains("/system/bin/su")
+                                    || suspicious.contains("DexClassLoader")))
                     || vt.toLowerCase(java.util.Locale.US).contains("malicious");
             StringBuilder msg = new StringBuilder();
             if (serious) msg.append(t("🚨 هشدار جدی: این فایل نشانه‌های خطر مهم دارد؛ نصبش نکن مگر کاملاً مطمئن باشی.\n\n",
@@ -10171,38 +10181,6 @@ public class MainActivity extends Activity {
                                 : t("قرنطینه نشد", "Quarantine failed"));
                     }).show());
         });
-    }
-
-    /** Bounded scan of dex/native entry names + strings for known
-     *  suspicious markers. Never executes the file. */
-    private java.util.List<String> suspiciousStrings(File apkFile) {
-        java.util.List<String> out = new java.util.ArrayList<>();
-        String[] markers = {"Runtime.exec", "/system/bin/su", "DexClassLoader",
-                "loadLibrary", "SEND_SMS", "AccessibilityService",
-                "REQUEST_INSTALL_PACKAGES", "http://"};
-        try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(apkFile)) {
-            java.util.Enumeration<? extends java.util.zip.ZipEntry> en = zip.entries();
-            int scanned = 0;
-            while (en.hasMoreElements() && scanned < 12) {
-                java.util.zip.ZipEntry e = en.nextElement();
-                String name = e.getName();
-                if (!name.endsWith(".dex") && !name.equals("AndroidManifest.xml")) continue;
-                if (e.getSize() > 16L * 1024 * 1024) continue;
-                scanned++;
-                byte[] data;
-                try (java.io.InputStream in = zip.getInputStream(e)) {
-                    java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
-                    byte[] buf = new byte[65536]; int n;
-                    while ((n = in.read(buf)) != -1 && bos.size() < 16 * 1024 * 1024)
-                        bos.write(buf, 0, n);
-                    data = bos.toByteArray();
-                }
-                String text = new String(data, "ISO-8859-1");
-                for (String m : markers)
-                    if (text.contains(m) && !out.contains(m)) out.add(m);
-            }
-        } catch (Throwable ignored) {}
-        return out;
     }
 
     private void launchInstaller(File apkFile) {
