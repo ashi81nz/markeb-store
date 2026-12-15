@@ -24,6 +24,7 @@ jobs:
           fi
           find "$SRC" \( -name '*.jks' -o -name '*.keystore' -o -name '*.pem' -o -name '*.key' -o -name '.env' -o -name '.env.*' -o -name 'local.properties' -o -name 'credentials*' \) -type f -delete
           rm -f "$SRC/README.md"
+          rm -rf "$SRC/.github"
           cp -a "$SRC"/. .
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
