@@ -1,171 +1,119 @@
 # Markeb Store
 
-**Markeb Store** is a free and open-source Android app store by **ASHKAN**. It brings together apps from multiple trusted open sources in one place, so you can search, download, install, and keep your apps up to date — with security checks before anything is installed.
+**Version 1.0 (versionCode 65)** · Package: `com.michael.githubstore` · Developer: ****
 
-- **Version:** 1.0
-- **Package name:** `com.michael.githubstore`
-- **Requirements:** Android 5.0 or higher (API 21+)
-- **License:** GNU General Public License v3.0 (GPL-3.0)
-- **Developer:** ASHKAN
+An Android app store with three main sections — GitHub, F-Droid, and
+Patched & more sources (GitLab, Codeberg, open-source patched projects, and
+user-added custom sources). Discover, download, install, and update apps with
+a glassy App Store-style interface, a built-in multi-connection download
+manager, architecture-aware file recommendations, installed-app/update
+matching, publisher identity lock, a consent-based on-device antivirus scan,
+an official channel with smart post translation, settings search, and a smart
+in-app assistant. English by default, with Persian and other languages.
+There is no bundled cracked-premium or mod catalog.
 
----
+## Build
 
-<div dir="rtl" lang="fa">
+This project builds **without Gradle**, using the Android SDK command-line
+tools directly (`aapt2`, `javac`, `d8`, `zipalign`, `apksigner`).
 
-## مارکب استور چیست؟
+Requirements:
 
-**مارکب استور (Markeb Store)** یک فروشگاه اندرویدی رایگان و متن‌باز از **ASHKAN** است که برنامه‌های چند منبع باز و معتبر را در یک جا جمع می‌کند تا بتوانید برنامه‌ها را جستجو، دانلود و نصب کنید و آن‌ها را به‌روز نگه دارید — همراه با بررسی‌های امنیتی پیش از نصب هر برنامه.
+- JDK 17
+- Python 3 and `zip`
+- Android SDK with build-tools (34.0.0 preferred) and a platform
+  (android-34 preferred)
 
-- **نسخه:** 1.0
-- **نام پکیج:** `com.michael.githubstore`
-- **پیش‌نیاز:** اندروید ۵ یا بالاتر (API 21 به بالا)
-- **لایسنس:** GPL-3.0
-- **توسعه‌دهنده:** ASHKAN
+Then:
 
-</div>
+```bash
+export JAVA_HOME=/path/to/jdk-17        # if javac is not already on PATH
+export ANDROID_HOME=/path/to/android-sdk
+./build.sh
+```
 
----
+The signed APK is written to `apk/markeb-store-debug.apk`. Minimum Android version: API 21 (Android 5.0). Official repository: https://github.com/ashi81nz/markeb-store
 
-## Features / امکانات
+## Signing
 
-- **Search, download, install, and update** apps from multiple sources in a single store.
-- **Built-in download manager** to follow and manage your downloads.
-- **Pre-install security and antivirus scanning**, performed with your consent before an app is installed.
-- **Publisher identity lock** — updates must come from the same publisher identity as the installed app, helping protect against tampered updates.
-- **VirusTotal hash checks** using your own VirusTotal API key (bring your own key; no key is bundled with the app).
-- **Shizuku support** for advanced installation options on supported devices.
-- **Official channel** with smart translation, so announcements reach you in your language.
-- **Smart assistant** to help you find and manage apps.
-- **12 interface languages** and **region selection**.
-- **Iran VPN section** with VPN apps and guidance for users in Iran.
-- Designed with **security and privacy** in mind: no account is required to browse and install apps.
+The signing keystore is intentionally **not** included in this source.
+`build.sh` generates a `debug.keystore` if none exists. An APK signed with a
+newly generated keystore has a different signature, so it will not install
+over a build signed with a different key — uninstall the old build first, or
+sign with the original keystore. Never publish a private keystore in a public
+repository.
 
-<div dir="rtl" lang="fa">
+## Layout
 
-- **جستجو، دانلود، نصب و به‌روزرسانی** برنامه‌ها از چند منبع در یک فروشگاه واحد
-- **مدیر دانلود داخلی** برای پیگیری و مدیریت دانلودها
-- **اسکن امنیتی و ضدویروس پیش از نصب**، با رضایت شما و پیش از نصب هر برنامه
-- **قفل هویت ناشر** — به‌روزرسانی باید از همان ناشر برنامهٔ نصب‌شده باشد تا از به‌روزرسانی‌های دست‌کاری‌شده جلوگیری شود
-- **بررسی هش با VirusTotal** با کلید API شخصی خودتان (هیچ کلیدی داخل برنامه قرار داده نشده است)
-- **پشتیبانی از Shizuku** برای گزینه‌های نصب پیشرفته
-- **کانال رسمی با ترجمهٔ هوشمند** تا اطلاعیه‌ها به زبان شما برسند
-- **دستیار هوشمند** برای پیدا کردن و مدیریت برنامه‌ها
-- **۱۲ زبان رابط کاربری** و **انتخاب منطقه**
-- **بخش VPN ایران** با برنامه‌ها و راهنمای VPN برای کاربران ایران
-- طراحی‌شده با محوریت **امنیت و حریم خصوصی**؛ برای مرور و نصب برنامه‌ها نیازی به حساب کاربری نیست
+- `src/` — Java sources
+- `res/` — Android resources (icons, layouts, themes)
+- `assets/` — fonts
+- `AndroidManifest.xml` — app manifest
+- `build.sh` — portable Gradle-free build script
+- `icon-master-1024.png` — master app icon
 
-</div>
+## Privacy & security
 
-## The three sources / سه منبع برنامه‌ها
+No required account, no backend of ours, and no analytics. GitHub sign-in is
+read-only by default; write and profile-edit access are separate opt-ins.
+Tokens/keys are encrypted with the Android Keystore and excluded from backup.
+Downloads are HTTPS-only with SHA-256 verification, publisher identity lock,
+and a consent-based local antivirus scan; VirusTotal is hash-only with the
+user's own key. The assistant is local-only unless the user explicitly opts
+in to external AI (Private mode sends only the current scrubbed question,
+with an exact preview before each send). Channel-post translation likewise
+needs consent and sends only scrubbed public post text plus the target
+language. The first-run region choice is stored only on the device. Full details, third-party services,
+permission justifications and release-signing instructions: see
+[SECURITY.md](SECURITY.md). Run `python3 security_static_checks.py` for the
+source-level regression checks.
 
-Markeb Store offers three kinds of sources:
+Installing a release from GitHub may trigger a Play Protect warning because
+the app is sideloaded; verify the release SHA-256 and use
+"More details → Install anyway" only for builds from the official repository.
 
-| Source | What it is |
-| --- | --- |
-| **GitHub** | Open-source apps published as releases on GitHub. |
-| **F-Droid** | The well-known catalogue of free and open-source Android apps. |
-| **Patched & more sources** | Additional sources such as GitLab and Codeberg, plus custom sources that you add yourself. This is **not** a catalogue of cracked apps — you are responsible for the sources you add and the apps you install from them. |
+## Licence
 
-<div dir="rtl" lang="fa">
+Markeb Store is free software under the **GNU General Public License,
+version 3 (GPL-3.0)**; see `LICENSE` for the copyright notice and the
+full licence text. You may use, study, share and modify the code, and any
+distributed modified version must also be released under GPL-3.0 with its
+source code. Bundled fonts remain under the SIL Open Font License 1.1 (see
+`assets/fonts/OFL.txt` and `NOTICE.md`).
 
-مارکب استور سه نوع منبع ارائه می‌دهد:
+## Two editions
 
-| منبع | توضیح |
-| --- | --- |
-| **GitHub** | برنامه‌های متن‌باز منتشرشده در GitHub |
-| **F-Droid** | کاتالوگ شناخته‌شدهٔ برنامه‌های رایگان و متن‌باز اندروید |
-| **پچ‌شده و منابع بیشتر** | منابع دیگری مانند GitLab و Codeberg و همچنین منابع سفارشی که خودتان اضافه می‌کنید. این بخش کاتالوگ برنامه‌های کرک‌شده **نیست** و مسئولیت منابعی که اضافه می‌کنید و برنامه‌هایی که از آن‌ها نصب می‌کنید با خودتان است. |
+Same source, two builds:
 
-</div>
+- **User edition** — package `com.michael.githubstore`, label
+  "Markeb Store". Developer registration and all developer tools are
+  completely hidden and disabled.
+- **Developer edition** — package `com.michael.githubstore.dev`, label
+  "Markeb Store Dev". For the owner only; installs beside the user
+  edition. Contains the developer dashboard, send-notification,
+  channel tools, stats and owner recovery, locked by owner
+  registration + private code / phone password.
 
-## Security and privacy / امنیت و حریم خصوصی
+Build (JDK 17 + Android SDK required; release keystore stays outside
+the source tree and is never committed):
 
-- Every download can be **scanned for security threats before installation**, and only with your consent.
-- The **publisher identity lock** checks that an update is signed by the same publisher as the app already on your device.
-- Optional **VirusTotal** checks send only the file hash, and only with an API key that you provide yourself.
-- Markeb Store does not bundle any tokens, API keys, or passwords. Keep your own keys private and never share them.
-- Always review the permissions an app requests, and install apps only from sources you trust.
+```sh
+RELEASE=1 EDITION=user ./build.sh   # apk/markeb-store-release.apk
+RELEASE=1 EDITION=dev  ./build.sh   # apk/markeb-store-dev-release.apk
+```
 
-<div dir="rtl" lang="fa">
+Release builds also need `RELEASE_KEYSTORE`, `RELEASE_KEY_ALIAS`,
+`RELEASE_STORE_PASSWORD` and `RELEASE_KEY_PASSWORD` in the
+environment. Without `RELEASE=1` a local debug-signed APK is built.
 
-- هر دانلود می‌تواند **پیش از نصب از نظر تهدیدهای امنیتی اسکن** شود و این کار فقط با رضایت شما انجام می‌شود.
-- **قفل هویت ناشر** بررسی می‌کند که به‌روزرسانی با همان امضای ناشر برنامهٔ موجود روی گوشی شما باشد.
-- بررسی اختیاری **VirusTotal** فقط هش فایل را ارسال می‌کند و فقط با کلید APIای که خودتان وارد می‌کنید.
-- مارکب استور هیچ توکن، کلید API یا پسوردی به همراه ندارد. کلیدهای شخصی خود را خصوصی نگه دارید و هرگز به اشتراک نگذارید.
-- همیشه مجوزهای درخواستی هر برنامه را بررسی کنید و فقط از منابعی که به آن‌ها اعتماد دارید برنامه نصب کنید.
+## Security hardening
 
-</div>
+Default OAuth is read-only (`read:user`); write and profile-edit scopes are separate opt-ins. Installs use a persistent owner/repository/package/signer identity lock, publisher-digest checks where available, hard signer-mismatch blocking, bounded API responses, a configurable download-size cap, redirect host restrictions, full split-set validation, and final hash/signer re-verification immediately before install. Sensitive/account/security preferences are stored separately from backupable settings. Runtime network/device validation remains a release gate; see `NETWORK_RUNTIME_VALIDATION.md`.
 
-See [SECURITY.md](SECURITY.md) in the source for more details.
+## Forking
 
-## Installation / نصب
-
-1. Open the **Releases** page of this repository and download the APK for **v1.0**.
-2. Choose the right file for your device:
-   - `markeb-store-1.0-universal.apk` — works on **all** devices (the app contains no native code). If in doubt, choose this one.
-   - `markeb-store-1.0-arm64-v8a.apk` — for 64-bit ARM devices.
-   - `markeb-store-1.0-armeabi-v7a.apk` — for older 32-bit ARM devices.
-3. Open the downloaded APK and allow installation from your browser or file manager if Android asks ("Install unknown apps").
-4. Tap **Install**, then open Markeb Store and pick your language and region.
-
-<div dir="rtl" lang="fa">
-
-۱. صفحهٔ **Releases** این مخزن را باز کنید و فایل APK نسخهٔ **v1.0** را دانلود کنید.
-۲. فایل مناسب گوشی خود را انتخاب کنید:
-   - `markeb-store-1.0-universal.apk` — روی **همهٔ** گوشی‌ها کار می‌کند (برنامه کد بومی ندارد). اگر مطمئن نیستید، همین را انتخاب کنید.
-   - `markeb-store-1.0-arm64-v8a.apk` — برای گوشی‌های ARM شصت‌وچهار بیتی
-   - `markeb-store-1.0-armeabi-v7a.apk` — برای گوشی‌های قدیمی‌تر ARM سی‌ودو بیتی
-۳. فایل دانلودشده را باز کنید و اگر اندروید درخواست کرد، اجازهٔ نصب از مرورگر یا مدیر فایل را بدهید («نصب برنامه‌های ناشناخته»).
-۴. روی **نصب** بزنید، سپس مارکب استور را باز کنید و زبان و منطقهٔ خود را انتخاب کنید.
-
-</div>
-
-## Building from source / ساخت از سورس
-
-The full source code is published in this repository (also available as `markeb-store-source-latest.zip` in the repository and as a release asset). The project contains:
-
-- `src/` — application source code
-- `res/` — Android resources
-- `build.sh` — build script
-- `SECURITY.md` — security notes
-- `LICENSE.md` — GPL-3.0 license text
-
-Review `build.sh` before running it, and build with your own signing key. Never commit signing keys, tokens, or passwords to a public repository.
-
-<div dir="rtl" lang="fa">
-
-سورس کامل برنامه در همین مخزن منتشر شده است (فایل `markeb-store-source-latest.zip` نیز در مخزن و به‌عنوان فایل پیوست ریلیز موجود است). ساختار پروژه:
-
-- `src/` — کد منبع برنامه
-- `res/` — منابع اندروید
-- `build.sh` — اسکریپت ساخت
-- `SECURITY.md` — نکات امنیتی
-- `LICENSE.md` — متن لایسنس GPL-3.0
-
-پیش از اجرای `build.sh` آن را بررسی کنید و برنامه را با کلید امضای خودتان بسازید. هرگز کلید امضا، توکن یا پسورد را در مخزن عمومی قرار ندهید.
-
-</div>
-
-## License / لایسنس
-
-Markeb Store is free software released under the **GNU General Public License v3.0 (GPL-3.0)**. You may use, study, share, and modify it under the terms of that license. See [LICENSE.md](LICENSE.md) for the full text.
-
-<div dir="rtl" lang="fa">
-
-مارکب استور نرم‌افزار آزاد است و تحت **لایسنس GPL-3.0** منتشر می‌شود. می‌توانید طبق شرایط این لایسنس از آن استفاده کنید، آن را مطالعه، به اشتراک بگذارید و تغییر دهید. متن کامل در [LICENSE.md](LICENSE.md) موجود است.
-
-</div>
-
-## Developer / توسعه‌دهنده
-
-Developed by **ASHKAN**.
-
-<div dir="rtl" lang="fa">
-
-توسعه‌دهنده: **ASHKAN**
-
-</div>
-
----
-
-*Markeb Store is not affiliated with GitHub, F-Droid, GitLab, Codeberg, or VirusTotal. App names and trademarks belong to their respective owners. You are responsible for the apps you choose to install.*
+This build is configured for the official Markeb Store repository and
+developer. Forks must change the built-in official repository/owner,
+OAuth Client ID, and pinned release-certificate fingerprint in the source,
+or tickets, channel posts, acceptance records, forced-update checks and
+sign-in will point at the original project.

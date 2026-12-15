@@ -1,30 +1,4 @@
-# Licence
-
-Markeb Store — Copyright (C) 2026 ASHKAN
-
-Markeb Store is free software: you can redistribute it and/or modify it
-under the terms of the GNU General Public License as published by the Free
-Software Foundation, version 3 of the License.
-
-Markeb Store is distributed in the hope that it will be useful, but WITHOUT
-ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
-
-You should have received a copy of the GNU General Public License along with
-Markeb Store. If not, see <https://www.gnu.org/licenses/>.
-
-The full text of the GNU General Public License version 3 follows.
-
-Bundled fonts (Vazirmatn, Estedad, Inter, Nunito) remain under the SIL Open
-Font License 1.1; see `assets/fonts/OFL.txt` and `NOTICE.md`. The Android
-robot glyph notice in `NOTICE.md` also remains in effect. Those third-party
-components keep their own licences; the GPL-3.0 above covers Markeb Store
-itself. Individual source files do not each carry a licence header;
-this file is the licence notice for the whole project (SPDX: GPL-3.0-only).
-
----
-
-                    GNU GENERAL PUBLIC LICENSE
+GNU GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007
 
  Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>

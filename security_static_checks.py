@@ -32,7 +32,7 @@ smart = read("src/com/michael/githubstore/SmartCollections.java")
 backup_rules = read("res/xml/backup_rules.xml") + read("res/xml/data_extraction_rules.xml")
 checks = [
     ("No third-party QR service", "api.qrserver.com" not in main_activity),
-    ("GPL-3.0 licence and notices present", "GNU GENERAL PUBLIC LICENSE" in read("LICENSE.md") and "Version 3, 29 June 2007" in read("LICENSE.md") and "Copyright (C) 2026 ASHKAN" in read("LICENSE.md") and "GPL-3.0" in read("README.md") and (ROOT / "NOTICE.md").exists()),
+    ("GPL-3.0 licence and notices present", (ROOT / "LICENSE").exists() and read("LICENSE").lstrip().startswith("GNU GENERAL PUBLIC LICENSE") and "Version 3, 29 June 2007" in read("LICENSE") and "GNU GENERAL PUBLIC LICENSE" in read("LICENSE.md") and "Version 3, 29 June 2007" in read("LICENSE.md") and "Copyright (C) 2026 ASHKAN" in read("LICENSE.md") and "GPL-3.0" in read("README.md") and (ROOT / "NOTICE.md").exists()),
     ("Gitignore covers edition build and keystores", ".edition-build/" in read(".gitignore") and "*.keystore" in read(".gitignore")),
     ("Acceptance auto-send disclosed in SECURITY", "automatically sent to the developer" in read("SECURITY.md")),
     ("Offline model mirror is known host", "https://hf-mirror.com" in main_activity and "https://huggingface.co" in main_activity),
@@ -68,7 +68,7 @@ checks = [
     ("Search sort chips single parent (v55 crash fix)", "sortRow.addView(sortStars)" not in main_activity and "toolsRow.addView(sortStars)" in main_activity),
     ("Assistant composer full width fixed icons", "tidy chat composer" in main_activity and "dp(48), dp(48)" in main_activity),
     ("Channel telegram top/bottom bars", "Telegram-channel top bar" in main_activity and "Pinned Message" in main_activity and "Invite Link" in main_activity),
-    ("Manifest/build version metadata matches", 'android:versionCode="64"' in manifest and '--version-code 64' in build),
+    ("Manifest/build version metadata matches", 'android:versionCode="65"' in manifest and '--version-code 65' in build),
     ("Third patched source segment persisted", '"patched"' in main_activity and "patchedSource()" in main_activity and "Patched & more" in main_activity),
     ("Settings magnifier search fa/en", "openSettingsSearch" in main_activity and "settingsSearchHeader" in main_activity and "Block screenshots on sensitive sections" in main_activity),
     ("Patched tab screens scrollable (v57 stuck-page fix)", main_activity.count("return scrollWith(col);") >= 11 and "bare column was" in main_activity),
@@ -171,7 +171,7 @@ checks = [
     ("Device flow resumes on return", "startDevicePolling(); } catch" in main_activity and "hasPendingDeviceFlow" in main_activity),
     ("Device flow transient errors retried", "retrying automatically" in main_activity and "slow_down" in main_activity),
     ("Developer registration owner-verified live", "verifyOfficialOwnerThen" in main_activity and "OFFICIAL_OWNER.equalsIgnoreCase(me.login.trim())" in main_activity and "api().currentUser()" in main_activity),
-    ("Developer official owner not user-editable", 'OFFICIAL_REPO = "ashi81nz/a-store"' in main_activity and 'OFFICIAL_OWNER = "ashi81nz"' in main_activity),
+    ("Developer official owner not user-editable", 'OFFICIAL_REPO = "ashi81nz/markeb-store"' in main_activity and 'OFFICIAL_OWNER = "ashi81nz"' in main_activity),
     ("Developer card quiet for normal users", "App owner sign-in" in main_activity and "Normal users cannot register themselves as developer" in main_activity),
     ("Developer forgot-code owner recovery", "Forgot my code; set a new one as the owner" in main_activity),
     ("Existing developer registration migrates", "developerRegistered()" in main_activity and "developer_unlock_hash" in main_activity),
@@ -225,7 +225,7 @@ check("Split full validation", "Exactly one base APK is required" in main_activi
 check("Sensitive prefs separated from backup", "github_store_sensitive" in store_src and "github_store_sensitive.xml" in read("res/xml/backup_rules.xml"))
 check("Secret key invalidation recovery", "key-invalidated-relogin-required" in secret_src)
 check("Account switch cache clearing", "clearAccountScopedCache" in store_src and "clearEtagCache" in github_api)
-check("Docs versionCode 64", "versionCode 64" in read("README.md") and "versionCode 64" in read("SECURITY.md"))
+check("Docs versionCode 65", "versionCode 65" in read("README.md") and "versionCode 65" in read("SECURITY.md"))
 check("Network validation honest NOT RUN", "NOT RUN on a physical Android device" in read("NETWORK_RUNTIME_VALIDATION.md"))
 
 # v59 legal-gate captcha fix checks
@@ -239,7 +239,7 @@ check("Captcha code preserved across re-render", "renderCaptcha" in main_activit
 check("Gate safe getters read prefsFor file", all(x in store_src for x in ("prefsFor(key).getInt(key, def)","prefsFor(key).getBoolean(key, def)","prefsFor(key).getLong(key, def)")) and "return prefs.getInt(key" not in store_src)
 check("Gate acceptance read-back verified", "legalGateAcceptedVersion() >= version" in store_src and ".commit() && regionGateDone()" in store_src)
 check("Gate failure status on screen", "Your acceptance could not be saved; tap" in main_activity and "regionStatus" in main_activity)
-check("Docs versionCode 64", "versionCode 64" in read("README.md") and "versionCode 64" in read("SECURITY.md"))
+check("Docs versionCode 65", "versionCode 65" in read("README.md") and "versionCode 65" in read("SECURITY.md"))
 
 # v62 full user-text review checks
 check("Texts three sources and patched", all(x in main_activity for x in ("three main sections: GitHub, F-Droid", "Patched & more sources", "no bundled cracked-premium")))

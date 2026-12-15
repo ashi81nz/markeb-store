@@ -1,6 +1,6 @@
 # Security Policy — Markeb Store
 
-Version 1.0 (versionCode 64) · Package `com.michael.githubstore` · Developer: ASHKAN
+Version 1.0 (versionCode 65) · Package `com.michael.githubstore` · Developer: ASHKAN
 
 ## Reporting a vulnerability
 

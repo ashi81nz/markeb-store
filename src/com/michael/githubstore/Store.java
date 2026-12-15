@@ -945,9 +945,17 @@ public class Store {
     public String getSelfUpdateRepo() {
         String v = safeGetString(KEY_SELF_REPO, "");
         v = v == null ? "" : v.trim();
+        // The official repo was renamed a-store -> markeb-store.
+        // GitHub redirects renamed-repo API writes with 307, which
+        // non-GET requests do not follow, so heal a stored old name.
+        if ("ashi81nz/a-store".equalsIgnoreCase(v)) {
+            v = "ashi81nz/markeb-store";
+            try { sensitivePrefs.edit().putString(KEY_SELF_REPO, v).apply(); }
+            catch (Exception ignored) { }
+        }
         // Built-in official default so channel/tickets/forced update
         // work out of the box; editable in Settings.
-        return v.isEmpty() ? "ashi81nz/a-store" : v;
+        return v.isEmpty() ? "ashi81nz/markeb-store" : v;
     }
 
     public void setSelfUpdateRepo(String repo) {

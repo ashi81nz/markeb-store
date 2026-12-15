@@ -1881,7 +1881,7 @@ public class MainActivity extends Activity {
     /** Built-in official repository/owner. Deliberately NOT the
      *  user-editable self-update repo: changing a setting must never
      *  let someone else claim developer registration. */
-    private static final String OFFICIAL_REPO = "ashi81nz/a-store";
+    private static final String OFFICIAL_REPO = "ashi81nz/markeb-store";
     private static final String OFFICIAL_OWNER = "ashi81nz";
 
     /** Already registered on this phone (v41/v42 migration: an
